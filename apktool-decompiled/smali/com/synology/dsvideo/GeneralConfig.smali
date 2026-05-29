@@ -265,30 +265,68 @@
     return v0
 .end method
 
+# [MOD] 当 external_player 不为 "auto" 时也视为启用第三方播放器
 .method public static isForceOpenThirdPartyPlayer()Z
     .locals 3
 
-    .line 150
-    invoke-static {}, Lcom/synology/dsvideo/App;->getContext()Landroid/content/Context;
-
+    invoke-static {}, Lcom/synology/dsvideo/GeneralConfig;->getExternalPlayer()Ljava/lang/String;
     move-result-object v0
-
-    const-string v1, "general_pref"
-
-    const/4 v2, 0x0
-
-    invoke-virtual {v0, v1, v2}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
-
-    move-result-object v0
-
-    const-string v1, "force_open_third_party_player"
-
-    .line 151
-    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
-
+    const-string v1, "auto"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
     move-result v0
-
+    # 如果不等于 "auto"，返回 true
+    if-nez v0, :cond_check_old
+    const/4 v0, 0x1
     return v0
+
+    :cond_check_old
+    # 兼容旧的 boolean 偏好
+    invoke-static {}, Lcom/synology/dsvideo/App;->getContext()Landroid/content/Context;
+    move-result-object v0
+    const-string v1, "general_pref"
+    const/4 v2, 0x0
+    invoke-virtual {v0, v1, v2}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+    move-result-object v0
+    const-string v1, "force_open_third_party_player"
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
+    move-result v0
+    return v0
+.end method
+
+# [MOD] 获取用户选择的外部播放器偏好
+.method public static getExternalPlayer()Ljava/lang/String;
+    .locals 3
+
+    invoke-static {}, Lcom/synology/dsvideo/App;->getContext()Landroid/content/Context;
+    move-result-object v0
+    const-string v1, "general_pref"
+    const/4 v2, 0x0
+    invoke-virtual {v0, v1, v2}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+    move-result-object v0
+    const-string v1, "external_player"
+    const-string v2, "auto"
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v0
+    return-object v0
+.end method
+
+# [MOD] 设置外部播放器偏好
+.method public static setExternalPlayer(Ljava/lang/String;)V
+    .locals 3
+
+    invoke-static {}, Lcom/synology/dsvideo/App;->getContext()Landroid/content/Context;
+    move-result-object v0
+    const-string v1, "general_pref"
+    const/4 v2, 0x0
+    invoke-virtual {v0, v1, v2}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+    move-result-object v0
+    invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+    move-result-object v0
+    const-string v1, "external_player"
+    invoke-interface {v0, v1, p0}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+    move-result-object v0
+    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
+    return-void
 .end method
 
 .method public static isManager()Z

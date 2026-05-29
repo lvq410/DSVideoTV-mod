@@ -35,6 +35,9 @@
 
 .field private mloader:Lcom/synology/dsvideo/loader/ItemListLoader;
 
+# [MOD] 随机推荐模式标志
+.field private mRandomMode:Z
+
 
 # direct methods
 .method public constructor <init>()V
@@ -53,6 +56,10 @@
 
 .method private LoadMoreIfNecessary()V
     .locals 3
+
+    # [MOD] 随机模式不加载更多
+    iget-boolean v0, p0, Lcom/synology/dsvideo/ui/FilterVideoGridFragment;->mRandomMode:Z
+    if-nez v0, :cond_1
 
     .line 224
     iget-object v0, p0, Lcom/synology/dsvideo/ui/FilterVideoGridFragment;->mloader:Lcom/synology/dsvideo/loader/ItemListLoader;
@@ -209,8 +216,30 @@
 .end method
 
 .method private onContentLoaded(Ljava/util/Collection;)V
-    .locals 2
+    .locals 3
 
+    # [MOD] 随机模式：shuffle 并截取前 20 条
+    iget-boolean v0, p0, Lcom/synology/dsvideo/ui/FilterVideoGridFragment;->mRandomMode:Z
+    if-eqz v0, :cond_no_shuffle
+
+    # Collection → ArrayList 用于 shuffle
+    new-instance v0, Ljava/util/ArrayList;
+    invoke-direct {v0, p1}, Ljava/util/ArrayList;-><init>(Ljava/util/Collection;)V
+    invoke-static {v0}, Ljava/util/Collections;->shuffle(Ljava/util/List;)V
+
+    # 截取前 20 条
+    invoke-interface {v0}, Ljava/util/List;->size()I
+    move-result v1
+    const/16 v2, 0x14
+    if-le v1, v2, :cond_no_trim
+    invoke-interface {v0, v2, v1}, Ljava/util/List;->subList(II)Ljava/util/List;
+    move-result-object v1
+    invoke-interface {v1}, Ljava/util/List;->clear()V
+
+    :cond_no_trim
+    move-object p1, v0
+
+    :cond_no_shuffle
     .line 153
     iget-object v0, p0, Lcom/synology/dsvideo/ui/FilterVideoGridFragment;->mVideoAdapter:Landroid/support/v17/leanback/widget/ArrayObjectAdapter;
 
@@ -391,10 +420,21 @@
 .end method
 
 .method public onActivityCreated(Landroid/os/Bundle;)V
-    .locals 2
+    .locals 3
 
     .line 110
     invoke-super {p0, p1}, Lcom/synology/dsvideo/leanback/app/CustomVerticalGridFragment;->onActivityCreated(Landroid/os/Bundle;)V
+
+    # [MOD] 检查 random_mode 标志
+    invoke-virtual {p0}, Lcom/synology/dsvideo/ui/FilterVideoGridFragment;->getActivity()Landroid/support/v4/app/FragmentActivity;
+    move-result-object v2
+    invoke-virtual {v2}, Landroid/support/v4/app/FragmentActivity;->getIntent()Landroid/content/Intent;
+    move-result-object v2
+    const-string p1, "random_mode"
+    const/4 v0, 0x0
+    invoke-virtual {v2, p1, v0}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+    move-result p1
+    iput-boolean p1, p0, Lcom/synology/dsvideo/ui/FilterVideoGridFragment;->mRandomMode:Z
 
     .line 111
     new-instance p1, Lcom/synology/dsvideo/loader/VideoFilterLoader;

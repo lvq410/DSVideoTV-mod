@@ -424,4 +424,15 @@
     <string name="watchstatus_watching">In Progress</string>
     <string name="welcome_desc">Intuitive and comfortable experience to enjoy your video collections</string>
     <string name="writer">Writer</string>
+    <!-- [MOD] 外部播放器选择 -->
+    <string name="external_player">External Player</string>
+    <string name="external_player_auto">Auto</string>
+    <string name="external_player_mx_pro">MX Player Pro</string>
+    <string name="external_player_mx_free">MX Player Free</string>
+    <string name="external_player_vlc">VLC</string>
+    <string name="external_player_nplayer">nPlayer</string>
+    <string name="external_player_mpv">mpv</string>
+    <string name="external_player_system_default">System Default</string>
+    <!-- [MOD] 随机推荐 -->
+    <string name="random_recommend">Random Recommend</string>
 </resources>

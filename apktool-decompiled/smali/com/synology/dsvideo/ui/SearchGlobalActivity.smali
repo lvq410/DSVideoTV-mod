@@ -48,6 +48,39 @@
     return-void
 .end method
 
+# [MOD] 修复：IME 打开时按返回键仅关闭输入法，不退出搜索页
+.method public onBackPressed()V
+    .locals 3
+
+    const-string v0, "input_method"
+    invoke-virtual {p0, v0}, Lcom/synology/dsvideo/ui/SearchGlobalActivity;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Landroid/view/inputmethod/InputMethodManager;
+
+    if-eqz v0, :cond_super
+    invoke-virtual {v0}, Landroid/view/inputmethod/InputMethodManager;->isActive()Z
+    move-result v1
+    if-eqz v1, :cond_super
+
+    invoke-virtual {p0}, Lcom/synology/dsvideo/ui/SearchGlobalActivity;->getCurrentFocus()Landroid/view/View;
+    move-result-object v1
+    if-eqz v1, :cond_super
+
+    invoke-virtual {v1}, Landroid/view/View;->getWindowToken()Landroid/os/IBinder;
+    move-result-object v2
+    const/4 v1, 0x0
+    invoke-virtual {v0, v2, v1}, Landroid/view/inputmethod/InputMethodManager;->hideSoftInputFromWindow(Landroid/os/IBinder;I)Z
+    move-result v0
+    if-nez v0, :cond_return
+
+    :cond_super
+    invoke-super {p0}, Landroid/support/v4/app/FragmentActivity;->onBackPressed()V
+
+    :cond_return
+    return-void
+.end method
+
+
 .method public onSearchRequested()Z
     .locals 2
 

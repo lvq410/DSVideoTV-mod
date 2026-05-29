@@ -2,7 +2,51 @@
 
 对群晖 DS Video Android TV 客户端的功能增强修改。
 
-**基于原始版本：1.1.8-10085 (ww国际版)**
+**当前 Mod 版本：v0.1** | 基于原始版本：1.1.8-10085 (ww国际版)
+
+## 修改内容
+
+### Bugfix 1: 搜索页返回键修复
+- 搜索页弹出输入法后按遥控器返回键，不再退出搜索页，而是仅关闭输入法
+- 修改 `SearchActivity.smali` 和 `SearchGlobalActivity.smali`，添加 `onBackPressed()` 方法
+
+### Bugfix 2: 播放进度同步修复
+- 外部播放器未返回 position 时，不再错误标记为"看完"
+- 统一所有外部播放器的进度读取逻辑，同时检查 `position`(MX Player) 和 `extra_position`(VLC)
+- 修改 `PlayControlHelper.smali` 的 `onActivityResult()` 方法
+
+### Feature 1: 外部播放器选择
+- 设置 → 视频设置 → External Player → 7 个选项（Auto / MX Pro / MX Free / VLC / nPlayer / mpv / System Default）
+- 选中后 description 显示当前播放器名
+- 非 auto 时自动设为第三方播放器模式（兼容 `isForceOpenThirdPartyPlayer()`）
+- 选中播放器未安装时自动回退到 auto 检测逻辑
+
+### Feature 2: 随机推荐
+- 视频库页面工具栏新增 shuffle 按钮（Search | Filter | Refresh | **Random**）
+- 点击打开 FilterVideosActivity（random_mode=true），加载当前库全量视频后 shuffle 取前 20 条
+- 随机模式下禁用无限滚动加载更多
+
+## 修改的文件
+
+### Smali 修改
+- `smali/.../ui/SearchActivity.smali` — 添加 onBackPressed() 处理 IME
+- `smali/.../ui/SearchGlobalActivity.smali` — 同上
+- `smali/.../PlayControlHelper.smali` — onActivityResult() 进度修复 + openThirdPartyPlayer() 播放器选择
+- `smali/.../GeneralConfig.smali` — 添加 getExternalPlayer()/setExternalPlayer()，修改 isForceOpenThirdPartyPlayer()
+- `smali/.../ui/VideoSettingsActivity$VideoSettingFragment.smali` — 替换播放器设置入口和 description
+- `smali/.../ui/TabContainerFragment.smali` — setupToolBar() 添加随机推荐按钮
+- `smali/.../ui/FilterVideoGridFragment.smali` — 添加 mRandomMode 字段，onContentLoaded() shuffle，禁用 loadMore
+
+### 新增文件
+- `smali/.../ui/VideoSettingsActivity$ExternalPlayerSettingFragment.smali` — 播放器选择设置页
+- `smali/.../ui/TabContainerFragment$7.smali` — 随机推荐按钮点击监听器
+- `res/drawable/icon_btn_shuffle.xml` — shuffle 图标（Material Design）
+
+### 资源修改
+- `AndroidManifest.xml` — 添加 nPlayer/mpv 包查询
+- `res/values/strings.xml` — 添加播放器名称和随机推荐字符串
+- `res/values/ids.xml` — 添加 orb_random ID
+- `res/layout/fragment_tab_container.xml` — 添加第 4 个 SearchOrbView
 
 ## 原始 APK 分析
 
