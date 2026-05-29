@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="fill_parent" android:layout_marginTop="43.0dip"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:orientation="vertical" android:layout_width="420.0dip" android:layout_height="fill_parent" android:layout_marginEnd="60.0dip">
+        <android.support.v17.leanback.widget.ResizingTextView android:textSize="29.0sp" android:textColor="@color/white" android:ellipsize="end" android:id="@id/title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="6.0dip" android:singleLine="true" android:fontFamily="sans-serif-condensed" />
+        <LinearLayout android:layout_gravity="center_vertical" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <RatingBar android:id="@id/rating" android:layout_width="wrap_content" android:layout_height="20.0dip" android:layout_marginBottom="12.0dip" android:progressDrawable="@drawable/rating_bar" android:numStars="5" android:stepSize="0.5" android:isIndicator="true" android:layout_marginEnd="20.0dip" />
+            <TextView android:textSize="13.0sp" android:textColor="@color/black" android:id="@id/unwatched" android:background="@drawable/unwatched_bg" android:paddingLeft="8.0dip" android:paddingRight="8.0dip" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/watchstatus_unwatched" />
+        </LinearLayout>
+        <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginBottom="20.0dip">
+            <TextView android:textSize="16.0sp" android:textColor="#ff989898" android:id="@id/year" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" />
+            <View android:id="@id/genre_split_line" android:background="#ff989898" android:layout_width="1.0dip" android:layout_height="14.0dip" android:layout_marginStart="8.0dip" android:layout_marginEnd="8.0dip" />
+            <TextView android:textSize="16.0sp" android:textColor="#ff989898" android:id="@id/genre" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" />
+            <View android:id="@id/duration_split_line" android:background="#ff989898" android:layout_width="1.0dip" android:layout_height="14.0dip" android:layout_marginStart="8.0dip" android:layout_marginEnd="8.0dip" />
+            <TextView android:textSize="16.0sp" android:textColor="#ff989898" android:id="@id/duration" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" />
+            <View android:id="@id/classification_split_line" android:background="#ff989898" android:layout_width="1.0dip" android:layout_height="14.0dip" android:layout_marginStart="8.0dip" android:layout_marginEnd="8.0dip" />
+            <TextView android:textSize="16.0sp" android:textColor="#ff989898" android:id="@id/classification" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" />
+        </LinearLayout>
+        <TextView android:textSize="18.0sp" android:textColor="#ff989898" android:ellipsize="end" android:id="@id/summary" android:background="@drawable/summary_background" android:paddingTop="15.0dip" android:paddingBottom="15.0dip" android:focusable="true" android:layout_width="fill_parent" android:layout_height="wrap_content" android:maxLines="5" android:lineSpacingExtra="6.0dip" android:fontFamily="sans-serif-condensed" android:paddingStart="5.0dip" android:paddingEnd="5.0dip" />
+    </LinearLayout>
+    <LinearLayout android:orientation="vertical" android:layout_width="200.0dip" android:layout_height="285.0dip">
+        <TextView android:textSize="14.0sp" android:textColor="#ffa7a7a6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="19.0dip" android:text="@string/director" android:fontFamily="sans-serif-condensed" />
+        <TextView android:textSize="16.0sp" android:textColor="@color/white" android:id="@id/director" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="16.0dip" android:minHeight="19.0dip" android:fontFamily="sans-serif-condensed" />
+        <TextView android:textSize="14.0sp" android:textColor="#ffa7a7a6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="19.0dip" android:text="@string/writer" android:fontFamily="sans-serif-condensed" />
+        <TextView android:textSize="16.0sp" android:textColor="@color/white" android:id="@id/writer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="16.0dip" android:minHeight="19.0dip" android:fontFamily="sans-serif-condensed" />
+        <TextView android:textSize="14.0sp" android:textColor="#ffa7a7a6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="19.0dip" android:text="@string/cast" android:fontFamily="sans-serif-condensed" />
+        <TextView android:textSize="16.0sp" android:textColor="@color/white" android:id="@id/cast" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="16.0dip" android:minHeight="19.0dip" android:fontFamily="sans-serif-condensed" />
+    </LinearLayout>
+</LinearLayout>

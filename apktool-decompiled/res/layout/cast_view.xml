@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge android:layout_width="wrap_content" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="60.0sp" android:gravity="center" android:layout_gravity="center" android:id="@id/title" android:layout_width="@dimen/cast_card_width" android:layout_height="@dimen/cast_card_height" android:layout_marginBottom="8.0dip" android:fontFamily="sans-serif-thin" />
+    <TextView android:textSize="16.0sp" android:ellipsize="end" android:gravity="center" android:layout_gravity="center" android:id="@id/name" android:layout_width="@dimen/cast_card_width" android:layout_height="wrap_content" />
+</merge>

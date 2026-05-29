@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:compileSdkVersion="34" android:compileSdkVersionCodename="14" package="com.synology.dsvideo" platformBuildVersionCode="34" platformBuildVersionName="14">
+    <permission android:label="permission for receive shared history data" android:name="com.synology.PERMISSION_HISTORY_DATA" android:protectionLevel="signature"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="com.synology.PERMISSION_HISTORY_DATA"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID"/>
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+    <uses-feature android:name="android.software.leanback" android:required="true"/>
+    <queries>
+        <package android:name="com.mxtech.videoplayer.pro"/>
+        <package android:name="com.mxtech.videoplayer.ad"/>
+        <package android:name="org.videolan.vlc"/>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:mimeType="video/*"/>
+        </intent>
+    </queries>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <application android:allowBackup="true" android:icon="@mipmap/app_icon" android:label="@string/app_name" android:largeHeap="true" android:name="com.synology.dsvideo.App" android:networkSecurityConfig="@xml/network_security_config" android:supportsRtl="true" android:theme="@style/Theme.DSvideo.Leanback">
+        <meta-data android:name="userAgentName" android:value="TV DS video"/>
+        <activity android:banner="@mipmap/card_ds_video" android:exported="true" android:icon="@mipmap/app_icon" android:label="@string/app_name" android:logo="@mipmap/card_ds_video" android:name="com.synology.dsvideo.ui.WelcomeActivity" android:screenOrientation="landscape">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <activity android:name="com.synology.dsvideo.ui.LoginActivity"/>
+        <activity android:name="com.synology.dsvideo.ui.HistoryActivity" android:theme="@style/Theme.DSvideo.Leanback.GuidedStep"/>
+        <activity android:name="com.synology.dsvideo.ui.MainActivity" android:screenOrientation="landscape"/>
+        <activity android:name="com.synology.dsvideo.ui.VideoDetailsActivity" android:theme="@style/Theme.DSvideo.Leanback.Details"/>
+        <activity android:name="com.synology.dsvideo.ui.TVShowDetailsActivity" android:theme="@style/Theme.DSvideo.Leanback.Details.TVShow"/>
+        <activity android:name="com.synology.dsvideo.ui.FilterVideosActivity"/>
+        <activity android:name="com.synology.dsvideo.ui.LoginSettingsActivity" android:theme="@style/Theme.DSvideo.Leanback.GuidedStep"/>
+        <activity android:name="com.synology.dsvideo.ui.PlayFileSettingActivity" android:theme="@style/Theme.DSvideo.Leanback.GuidedStep.FileSetting"/>
+        <activity android:name="com.synology.dsvideo.ui.SearchActivity"/>
+        <activity android:name="com.synology.dsvideo.ui.SearchGlobalActivity"/>
+        <activity android:name="com.synology.dsvideo.ui.LoginInfoActivity" android:theme="@style/Theme.DSvideo.Leanback.GuidedStep"/>
+        <activity android:name="com.synology.dsvideo.ui.SubtitleSettingsActivity" android:theme="@style/Theme.DSvideo.Leanback.GuidedStep"/>
+        <activity android:name="com.synology.dsvideo.ui.VideoSettingsActivity" android:theme="@style/Theme.DSvideo.Leanback.GuidedStep"/>
+        <activity android:name="com.synology.dsvideo.ui.FilterActivity" android:theme="@style/Theme.DSvideo.Leanback.GuidedStep"/>
+        <activity android:name="com.synology.dsvideo.ui.CollectionAddActivity" android:theme="@style/Theme.DSvideo.Leanback.GuidedStep"/>
+        <activity android:name="com.synology.dsvideo.ui.SubtitleStyleSettingsActivity" android:theme="@style/Theme.DSvideo.LeanbackPreferences"/>
+        <activity android:name="com.synology.dsvideo.ui.AudioSubtitleChooseActivity" android:theme="@style/Theme.DSvideo.LeanbackPreferences"/>
+        <activity android:name="com.synology.dsvideo.ui.PlaybackOverlayActivity"/>
+        <activity android:name="com.synology.dsvideo.BrowseErrorActivity"/>
+        <service android:exported="false" android:name="com.synology.dsvideo.ConnectivityService"/>
+        <receiver android:exported="true" android:name="com.synology.dsvideo.ConnectivityReceiver">
+            <intent-filter>
+                <action android:name="android.net.conn.CONNECTIVITY_CHANGE"/>
+                <action android:name="com.synology.sylib.syhttp.UPDATE_RELAY"/>
+                <action android:name="com.synology.sylib.PUNCH_IDLE_TIMEOUT"/>
+            </intent-filter>
+        </receiver>
+        <receiver android:exported="true" android:name="com.synology.sylib.history.HistoryEventReceiver" android:permission="com.synology.PERMISSION_HISTORY_DATA">
+            <intent-filter>
+                <action android:name="com.synology.history.ADD_OR_UPDATE"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.synology.history.DELETE_ONE"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.synology.history.DELETE_ALL"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.synology.history.REQUEST_ALL"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.synology.history.SEND_ALL"/>
+            </intent-filter>
+        </receiver>
+        <meta-data android:name="com.bumptech.glide.integration.okhttp3.OkHttpGlideModule" android:value="GlideModule"/>
+    </application>
+</manifest>

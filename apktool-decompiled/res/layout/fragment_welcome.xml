@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView android:layout_width="fill_parent" android:layout_height="fill_parent" android:src="@drawable/bg_login" android:scaleType="centerCrop" />
+    <ImageView android:id="@id/logo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="83.0dip" android:src="@drawable/logo" android:layout_marginStart="51.0dip" />
+    <TextView android:textSize="14.0sp" android:textColor="#ffc3bebe" android:id="@id/description" android:layout_width="390.0dip" android:layout_height="56.0dip" android:layout_marginTop="5.0dip" android:text="@string/welcome_desc" android:singleLine="false" android:layout_below="@id/logo" android:layout_marginStart="60.0dip" />
+    <LinearLayout android:gravity="center" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="31.0dip" android:layout_below="@id/description" android:layout_marginStart="60.0dip">
+        <com.synology.dsvideo.ui.widget.CustomButton android:textSize="26.0sp" android:layout_gravity="center" android:id="@id/login" android:background="@drawable/button_welcome" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/login" android:paddingStart="26.0dip" android:paddingEnd="26.0dip" android:layout_marginEnd="32.0dip" />
+        <View android:background="#80ffffff" android:layout_width="1.0dip" android:layout_height="34.0dip" android:layout_marginEnd="32.0dip" />
+        <com.synology.dsvideo.ui.widget.CustomButton android:textSize="26.0sp" android:layout_gravity="center" android:id="@id/history" android:background="@drawable/button_welcome" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/login_history" android:paddingStart="26.0dip" android:paddingEnd="26.0dip" />
+    </LinearLayout>
+</RelativeLayout>

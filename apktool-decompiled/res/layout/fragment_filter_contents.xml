@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/guidedactions_root" android:layout_width="0.0dip" android:layout_height="fill_parent" android:layout_weight="1.0" android:transitionName="guidedactions_root" android:transitionGroup="false"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <android.support.v17.leanback.widget.GuidedActionItemContainer android:id="@id/guidedactions_item_root" style="?guidedActionItemContainerStyle"
+      xmlns:android="http://schemas.android.com/apk/res/android">
+        <android.support.v17.leanback.widget.NonOverlappingLinearLayout android:id="@id/guidedactions_item_content" style="?guidedActionItemContentStyle">
+            <android.support.v17.leanback.widget.GuidedActionEditText android:id="@id/guidedactions_item_title" style="?guidedActionItemTitleStyle" />
+        </android.support.v17.leanback.widget.NonOverlappingLinearLayout>
+        <com.synology.dsvideo.leanback.widget.CustomCheckableImageView android:id="@id/guidedactions_item_checkmark" style="?guidedActionItemCheckmarkStyle" />
+    </android.support.v17.leanback.widget.GuidedActionItemContainer>
+    <View android:background="#33ffffff" android:layout_width="fill_parent" android:layout_height="1.0dip" />
+    <RelativeLayout android:layout_width="fill_parent" android:layout_height="0.0dip" android:layout_weight="1.0">
+        <android.support.v17.leanback.widget.NonOverlappingView android:id="@id/guidedactions_list_background" android:background="?guidedActionsBackgroundDark" android:visibility="gone" android:layout_width="fill_parent" android:layout_height="fill_parent" android:transitionName="guidedactions_list_background" />
+        <android.support.v17.leanback.widget.NonOverlappingFrameLayout android:id="@id/guidedactions_content" android:layout_width="fill_parent" android:layout_height="fill_parent" android:transitionName="guidedactions_content" android:transitionGroup="false">
+            <android.support.v17.leanback.widget.VerticalGridView android:id="@id/guidedactions_list" android:layout_width="fill_parent" android:layout_height="fill_parent" android:transitionGroup="true" style="?guidedActionsListStyle" />
+            <android.support.v17.leanback.widget.VerticalGridView android:id="@id/guidedactions_sub_list" android:background="?guidedActionsBackgroundDark" android:visibility="invisible" android:layout_width="fill_parent" android:layout_height="fill_parent" android:transitionGroup="true" style="?guidedSubActionsListStyle" />
+            <LinearLayout android:gravity="center" android:layout_gravity="center" android:orientation="vertical" android:id="@id/loading_view" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                <ProgressBar android:layout_width="wrap_content" android:layout_height="wrap_content" android:indeterminateTint="@color/main_red" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/loading" />
+            </LinearLayout>
+            <TextView android:textSize="18.0sp" android:layout_gravity="center" android:id="@id/empty_view" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/no_data" />
+        </android.support.v17.leanback.widget.NonOverlappingFrameLayout>
+    </RelativeLayout>
+</LinearLayout>

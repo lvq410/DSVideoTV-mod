@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <bool name="abc_action_bar_embed_tabs">true</bool>
+    <bool name="abc_allow_stacked_button_bar">false</bool>
+    <bool name="abc_config_actionMenuItemAllCaps">true</bool>
+    <bool name="abc_config_showMenuShortcutsWhenKeyboardPresent">false</bool>
+    <item type="bool" name="large_screen">@bool/lib__large_screen</item>
+    <bool name="lib__large_screen">false</bool>
+    <bool name="lib__seven_inch_screen">false</bool>
+    <item type="bool" name="seven_inch_screen">@bool/lib__seven_inch_screen</item>
+</resources>

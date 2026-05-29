@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <android.support.v7.widget.Toolbar android:id="@id/toolbar_history" android:layout_width="fill_parent" android:layout_height="?actionBarSize" />
+    <View android:background="@color/history_primary_color" android:layout_width="fill_parent" android:layout_height="2.0dip" android:layout_below="@id/toolbar_history" />
+    <ListView android:id="@id/profile_list" android:layout_width="fill_parent" android:layout_height="fill_parent" android:layout_below="@id/toolbar_history" style="@style/History.List.Style" />
+    <me.zhanghai.android.materialprogressbar.MaterialProgressBar android:id="@id/progress" android:layout_width="fill_parent" android:layout_height="3.1999817dip" android:indeterminate="true" android:layout_below="@id/toolbar_history" app:mpb_progressStyle="horizontal" app:mpb_useIntrinsicPadding="false" style="@style/Widget.MaterialProgressBar.ProgressBar.Horizontal" />
+</RelativeLayout>

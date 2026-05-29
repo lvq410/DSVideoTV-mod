@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:gravity="center" android:orientation="vertical" android:layout_width="0.0dip" android:layout_height="fill_parent" android:layout_weight="1.0">
+        <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="14.0dip" android:src="@drawable/icon_logo" />
+        <TextView android:textSize="18.0sp" android:textColor="@color/white" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/login_hint" android:textAlignment="center" />
+    </LinearLayout>
+    <LinearLayout android:gravity="center" android:orientation="vertical" android:layout_width="280.0dip" android:layout_height="fill_parent" android:layout_marginEnd="120.0dip">
+        <EditText android:textSize="18.0sp" android:id="@id/address" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginBottom="16.0dip" android:hint="@string/login_address" android:inputType="textEmailAddress|textNoSuggestions" />
+        <EditText android:textSize="18.0sp" android:id="@id/account" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginBottom="16.0dip" android:hint="@string/login_account" android:inputType="textEmailAddress|textNoSuggestions" />
+        <EditText android:textSize="18.0sp" android:id="@id/password" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginBottom="16.0dip" android:hint="@string/login_password" android:inputType="textPassword" android:imeOptions="actionDone" />
+        <com.synology.dsvideo.ui.widget.CustomButton android:textColor="@color/button_text" android:id="@id/login" android:background="@drawable/button_login" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginBottom="12.0dip" android:text="@string/login" />
+        <com.synology.dsvideo.ui.widget.CustomButton android:textColor="@color/button_text" android:id="@id/settings" android:background="@drawable/button_login" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="@string/login_settings" />
+    </LinearLayout>
+</LinearLayout>

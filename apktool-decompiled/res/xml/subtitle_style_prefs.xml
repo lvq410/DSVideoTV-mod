@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen android:title="@string/sub_preference" android:key="pref_subtitle_settings"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ListPreference android:entries="@array/pref_subtitle_fonts_entries" android:title="@string/sub_option_font" android:key="pref_subtitle_fonts_key" android:summary="%s" android:defaultValue="sans-serif" android:entryValues="@array/pref_subtitle_fonts_entries_values" />
+    <ListPreference android:entries="@array/pref_subtitle_font_sizes_entries" android:title="@string/sub_option_size" android:key="pref_subtitle_font_size_key" android:summary="%s" android:defaultValue="m" android:entryValues="@array/pref_subtitle_font_sizes_entries_values" />
+    <ListPreference android:entries="@array/pref_subtitle_text_color_entries" android:title="@string/sub_option_color" android:key="pref_subtitle_font_color_key" android:summary="%s" android:defaultValue="white" android:entryValues="@array/pref_subtitle_text_color_entries_values" />
+    <ListPreference android:entries="@array/pref_subtitle_transparency_entries" android:title="@string/sub_option_opacity" android:key="pref_subtitle_transparency_key" android:summary="%s" android:defaultValue="100" android:entryValues="@array/pref_subtitle_transparency_entries_values" />
+    <ListPreference android:entries="@array/pref_subtitle_text_border_style_entries" android:title="@string/sub_option_edge_style" android:key="pref_subtitle_border_style_key" android:summary="%s" android:defaultValue="none" android:entryValues="@array/pref_subtitle_text_border_style_entries_values" />
+    <ListPreference android:entries="@array/pref_subtitle_text_color_entries" android:title="@string/sub_option_bg_color" android:key="pref_subtitle_background_color_key" android:summary="%s" android:defaultValue="black" android:entryValues="@array/pref_subtitle_text_color_entries_values" />
+    <ListPreference android:entries="@array/pref_subtitle_transparency_entries" android:title="@string/sub_option_bg_opacity" android:key="pref_subtitle_background_transparency_key" android:summary="%s" android:defaultValue="0" android:entryValues="@array/pref_subtitle_transparency_entries_values" />
+    <PreferenceScreen android:title="@string/sub_option_sync" android:key="prefs_subtitle_offset_screen_key">
+        <com.synology.dsvideo.ui.widget.SubtitleOffsetPreference android:layout="@layout/preference_subtitle_offset" android:key="prefs_subtitle_offset_key" android:defaultValue="0" />
+    </PreferenceScreen>
+</PreferenceScreen>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView android:layout_gravity="end|center" android:id="@id/title_badge" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@null" android:adjustViewBounds="true" android:maxWidth="@dimen/lb_browse_title_icon_max_width" android:alpha="0.4" style="?browseTitleIconStyle" />
+    <TextView android:layout_gravity="end|center" android:id="@id/title_text" android:layout_width="wrap_content" android:layout_height="wrap_content" style="?browseTitleTextStyle" />
+    <com.synology.dsvideo.ui.widget.CustomSearchOrbView android:layout_gravity="start|center" android:id="@id/title_orb" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:transitionGroup="true" />
+    <com.synology.dsvideo.ui.widget.CustomSearchOrbView android:layout_gravity="start|center" android:id="@id/filter_orb" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:transitionGroup="true" />
+    <com.synology.dsvideo.ui.widget.CustomSearchOrbView android:layout_gravity="start|center" android:id="@id/refresh_orb" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:transitionGroup="true" />
+</merge>

@@ -1,0 +1,25 @@
+# 反编译参考源码（体积大，不纳入版本管理）
+java_src/
+
+# APK 文件
+*.apk
+*.xapk
+*.idsig
+
+# jadx 项目文件
+*.jadx
+
+# 签名密钥
+*.jks
+
+# 编译中间产物
+helper-src/classes/
+helper-src/dex/
+
+# IDE
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db

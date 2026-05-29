@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<android.support.v17.leanback.widget.NonOverlappingLinearLayout android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView android:id="@id/header_icon" android:layout_width="24.0dip" android:layout_height="24.0dip" />
+    <TextView android:textSize="20.0sp" android:textColor="@color/white" android:ellipsize="end" android:id="@id/header_label" android:layout_width="150.0dip" android:layout_height="wrap_content" android:layout_marginLeft="12.0dip" android:maxLines="1" />
+</android.support.v17.leanback.widget.NonOverlappingLinearLayout>

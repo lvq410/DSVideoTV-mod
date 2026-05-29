@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:paddingLeft="24.0dip" android:paddingRight="24.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <EditText android:id="@id/otp" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="8.0dip" android:selectAllOnFocus="true" android:maxLength="6" android:inputType="number" />
+    <LinearLayout android:orientation="horizontal" android:id="@id/trust_layout" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="8.0dip" android:layout_marginBottom="8.0dip">
+        <CheckBox android:id="@id/trust_check" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checked="false" android:layout_marginEnd="4.0dip" />
+        <TextView android:textSize="16.0sp" android:textColor="#ff7c828a" android:gravity="center_vertical" android:layout_width="0.0dip" android:layout_height="wrap_content" android:text="@string/trustdevice" android:layout_weight="1.0" />
+    </LinearLayout>
+</LinearLayout>

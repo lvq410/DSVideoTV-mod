@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <android.support.v17.leanback.widget.ResizingTextView android:textSize="29.0sp" android:textColor="@color/white" android:ellipsize="end" android:id="@id/title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="6.0dip" android:singleLine="true" android:fontFamily="sans-serif-condensed" />
+    <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginBottom="12.0dip">
+        <TextView android:textSize="16.0sp" android:textColor="#ff989898" android:id="@id/year" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" />
+        <View android:background="#ff989898" android:layout_width="1.0dip" android:layout_height="14.0dip" android:layout_marginStart="8.0dip" android:layout_marginEnd="8.0dip" />
+        <TextView android:textSize="16.0sp" android:textColor="#ff989898" android:id="@id/genre" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" />
+    </LinearLayout>
+    <TextView android:textSize="18.0sp" android:textColor="#ff989898" android:ellipsize="end" android:id="@id/summary" android:background="@drawable/summary_background" android:paddingTop="15.0dip" android:paddingBottom="15.0dip" android:focusable="true" android:layout_width="fill_parent" android:layout_height="wrap_content" android:maxLines="4" android:lineSpacingExtra="6.0dip" android:fontFamily="sans-serif-condensed" android:paddingStart="5.0dip" android:paddingEnd="5.0dip" android:layout_marginEnd="16.0dip" />
+</LinearLayout>

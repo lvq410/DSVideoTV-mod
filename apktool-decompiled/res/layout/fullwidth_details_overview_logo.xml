@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:elevation="@dimen/lb_details_overview_z"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView android:id="@id/details_overview_image" android:layout_width="wrap_content" android:layout_height="wrap_content" android:adjustViewBounds="true" android:maxWidth="@dimen/lb_details_v2_logo_max_width" android:maxHeight="@dimen/lb_details_v2_logo_max_height" />
+    <FrameLayout android:layout_gravity="bottom" android:id="@id/watch_ratio_field" android:background="#80000000" android:visibility="gone" android:layout_width="fill_parent" android:layout_height="3.0dip" android:elevation="10.0dip">
+        <View android:id="@id/watch_ratio_bar" android:background="#ff00d4ff" android:layout_width="fill_parent" android:layout_height="3.0dip" />
+    </FrameLayout>
+</FrameLayout>

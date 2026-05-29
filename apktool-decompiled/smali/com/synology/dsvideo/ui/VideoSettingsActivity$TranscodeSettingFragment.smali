@@ -1,0 +1,192 @@
+.class public Lcom/synology/dsvideo/ui/VideoSettingsActivity$TranscodeSettingFragment;
+.super Landroid/support/v17/leanback/app/GuidedStepSupportFragment;
+.source "VideoSettingsActivity.java"
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lcom/synology/dsvideo/ui/VideoSettingsActivity;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x9
+    name = "TranscodeSettingFragment"
+.end annotation
+
+
+# static fields
+.field private static final DISABLE:I = 0x1
+
+.field private static final ENABLE:I
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 0
+
+    .line 207
+    invoke-direct {p0}, Landroid/support/v17/leanback/app/GuidedStepSupportFragment;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public onCreateActions(Ljava/util/List;Landroid/os/Bundle;)V
+    .locals 2
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/util/List<",
+            "Landroid/support/v17/leanback/widget/GuidedAction;",
+            ">;",
+            "Landroid/os/Bundle;",
+            ")V"
+        }
+    .end annotation
+
+    .line 222
+    new-instance p2, Landroid/support/v17/leanback/widget/GuidedAction$Builder;
+
+    invoke-virtual {p0}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$TranscodeSettingFragment;->getActivity()Landroid/support/v4/app/FragmentActivity;
+
+    move-result-object v0
+
+    invoke-direct {p2, v0}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;-><init>(Landroid/content/Context;)V
+
+    const-wide/16 v0, 0x0
+
+    .line 223
+    invoke-virtual {p2, v0, v1}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->id(J)Landroid/support/v17/leanback/widget/GuidedAction$BuilderBase;
+
+    move-result-object p2
+
+    check-cast p2, Landroid/support/v17/leanback/widget/GuidedAction$Builder;
+
+    const v0, 0x7f100103
+
+    .line 224
+    invoke-virtual {p2, v0}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->title(I)Landroid/support/v17/leanback/widget/GuidedAction$BuilderBase;
+
+    move-result-object p2
+
+    check-cast p2, Landroid/support/v17/leanback/widget/GuidedAction$Builder;
+
+    .line 225
+    invoke-virtual {p2}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->build()Landroid/support/v17/leanback/widget/GuidedAction;
+
+    move-result-object p2
+
+    .line 222
+    invoke-interface {p1, p2}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+
+    .line 226
+    new-instance p2, Landroid/support/v17/leanback/widget/GuidedAction$Builder;
+
+    invoke-virtual {p0}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$TranscodeSettingFragment;->getActivity()Landroid/support/v4/app/FragmentActivity;
+
+    move-result-object v0
+
+    invoke-direct {p2, v0}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;-><init>(Landroid/content/Context;)V
+
+    const-wide/16 v0, 0x1
+
+    .line 227
+    invoke-virtual {p2, v0, v1}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->id(J)Landroid/support/v17/leanback/widget/GuidedAction$BuilderBase;
+
+    move-result-object p2
+
+    check-cast p2, Landroid/support/v17/leanback/widget/GuidedAction$Builder;
+
+    const v0, 0x7f100101
+
+    .line 228
+    invoke-virtual {p2, v0}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->title(I)Landroid/support/v17/leanback/widget/GuidedAction$BuilderBase;
+
+    move-result-object p2
+
+    check-cast p2, Landroid/support/v17/leanback/widget/GuidedAction$Builder;
+
+    .line 229
+    invoke-virtual {p2}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->build()Landroid/support/v17/leanback/widget/GuidedAction;
+
+    move-result-object p2
+
+    .line 226
+    invoke-interface {p1, p2}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+
+    return-void
+.end method
+
+.method public onCreateGuidance(Landroid/os/Bundle;)Landroid/support/v17/leanback/widget/GuidanceStylist$Guidance;
+    .locals 3
+
+    const p1, 0x7f100195
+
+    .line 215
+    invoke-virtual {p0, p1}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$TranscodeSettingFragment;->getString(I)Ljava/lang/String;
+
+    move-result-object p1
+
+    .line 216
+    invoke-virtual {p0}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$TranscodeSettingFragment;->getActivity()Landroid/support/v4/app/FragmentActivity;
+
+    move-result-object v0
+
+    const v1, 0x7f080092
+
+    invoke-virtual {v0, v1}, Landroid/support/v4/app/FragmentActivity;->getDrawable(I)Landroid/graphics/drawable/Drawable;
+
+    move-result-object v0
+
+    .line 217
+    new-instance v1, Landroid/support/v17/leanback/widget/GuidanceStylist$Guidance;
+
+    const-string v2, ""
+
+    invoke-direct {v1, p1, v2, v2, v0}, Landroid/support/v17/leanback/widget/GuidanceStylist$Guidance;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroid/graphics/drawable/Drawable;)V
+
+    return-object v1
+.end method
+
+.method public onGuidedActionClicked(Landroid/support/v17/leanback/widget/GuidedAction;)V
+    .locals 3
+
+    .line 234
+    invoke-virtual {p0}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$TranscodeSettingFragment;->getFragmentManager()Landroid/support/v4/app/FragmentManager;
+
+    move-result-object v0
+
+    .line 235
+    invoke-virtual {p1}, Landroid/support/v17/leanback/widget/GuidedAction;->getId()J
+
+    move-result-wide v1
+
+    long-to-int p1, v1
+
+    const/4 v1, 0x1
+
+    if-eqz p1, :cond_1
+
+    if-eq p1, v1, :cond_0
+
+    goto :goto_0
+
+    :cond_0
+    const/4 p1, 0x0
+
+    .line 240
+    invoke-static {p1}, Lcom/synology/dsvideo/GeneralConfig;->setEnableTranscode(Z)V
+
+    goto :goto_0
+
+    .line 237
+    :cond_1
+    invoke-static {v1}, Lcom/synology/dsvideo/GeneralConfig;->setEnableTranscode(Z)V
+
+    .line 243
+    :goto_0
+    invoke-virtual {v0}, Landroid/support/v4/app/FragmentManager;->popBackStack()V
+
+    return-void
+.end method
