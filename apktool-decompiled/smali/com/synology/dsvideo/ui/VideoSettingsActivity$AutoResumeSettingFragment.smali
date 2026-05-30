@@ -25,7 +25,7 @@
 .method public onCreateGuidance(Landroid/os/Bundle;)Landroid/support/v17/leanback/widget/GuidanceStylist$Guidance;
     .locals 3
 
-    const-string p1, "Auto Resume"
+    const-string p1, "\u81ea\u52a8\u7eed\u64ad"
 
     invoke-virtual {p0}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$AutoResumeSettingFragment;->getActivity()Landroid/support/v4/app/FragmentActivity;
     move-result-object v0

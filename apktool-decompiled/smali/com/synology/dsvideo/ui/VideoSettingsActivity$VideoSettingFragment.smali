@@ -155,7 +155,7 @@
     check-cast v0, Landroid/support/v17/leanback/widget/GuidedAction$Builder;
 
     # [MOD] 标题改为 "External Player"
-    const-string v1, "External Player"
+    const-string v1, "\u5916\u90e8\u64ad\u653e\u5668"
 
     .line 122
     invoke-virtual {v0, v1}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->title(Ljava/lang/CharSequence;)Landroid/support/v17/leanback/widget/GuidedAction$BuilderBase;
@@ -339,7 +339,7 @@
     invoke-virtual {v0, v1, v2}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->id(J)Landroid/support/v17/leanback/widget/GuidedAction$BuilderBase;
     move-result-object v0
     check-cast v0, Landroid/support/v17/leanback/widget/GuidedAction$Builder;
-    const-string v1, "Auto Resume"
+    const-string v1, "\u81ea\u52a8\u7eed\u64ad"
     invoke-virtual {v0, v1}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->title(Ljava/lang/CharSequence;)Landroid/support/v17/leanback/widget/GuidedAction$BuilderBase;
     move-result-object v0
     check-cast v0, Landroid/support/v17/leanback/widget/GuidedAction$Builder;
@@ -495,11 +495,11 @@
     invoke-virtual {v2, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
     move-result v3
     if-eqz v3, :cond_uv6
-    const-string v2, "System Default"
+    const-string v2, "\u7cfb\u7edf\u9ed8\u8ba4"
     goto :goto_uv_set
 
     :cond_uv6
-    const-string v2, "Auto"
+    const-string v2, "\u81ea\u52a8"
 
     :goto_uv_set
     invoke-virtual {v1, v2}, Landroid/support/v17/leanback/widget/GuidedAction;->setDescription(Ljava/lang/CharSequence;)V

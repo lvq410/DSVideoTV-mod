@@ -447,6 +447,30 @@
 
     iput-object p1, p0, Lcom/synology/dsvideo/ui/FilterVideoGridFragment;->mloader:Lcom/synology/dsvideo/loader/ItemListLoader;
 
+    # [MOD] random_mode 时设置标题并居中
+    iget-boolean p1, p0, Lcom/synology/dsvideo/ui/FilterVideoGridFragment;->mRandomMode:Z
+    if-eqz p1, :cond_mod_no_title
+    const-string p1, "\u968f\u673a\u63a8\u8350"
+    invoke-virtual {p0, p1}, Lcom/synology/dsvideo/ui/FilterVideoGridFragment;->setTitle(Ljava/lang/CharSequence;)V
+    # 将 tv_title 的 LayoutParams 改为 centerHorizontal
+    iget-object p1, p0, Lcom/synology/dsvideo/ui/FilterVideoGridFragment;->mTitleText:Landroid/widget/TextView;
+    if-eqz p1, :cond_mod_no_title
+    invoke-virtual {p1}, Landroid/widget/TextView;->getLayoutParams()Landroid/view/ViewGroup$LayoutParams;
+    move-result-object v0
+    check-cast v0, Landroid/widget/RelativeLayout$LayoutParams;
+    # 移除 alignParentEnd (rule 21)，添加 centerHorizontal (rule 14)
+    const/16 v1, 0x15
+    const/4 v2, 0x0
+    invoke-virtual {v0, v1, v2}, Landroid/widget/RelativeLayout$LayoutParams;->addRule(II)V
+    const/16 v1, 0xe
+    const/4 v2, -0x1
+    invoke-virtual {v0, v1, v2}, Landroid/widget/RelativeLayout$LayoutParams;->addRule(II)V
+    # 移除 marginEnd
+    const/4 v1, 0x0
+    iput v1, v0, Landroid/widget/RelativeLayout$LayoutParams;->rightMargin:I
+    invoke-virtual {p1, v0}, Landroid/widget/TextView;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
+    :cond_mod_no_title
+
     .line 112
     invoke-direct {p0}, Lcom/synology/dsvideo/ui/FilterVideoGridFragment;->loadData()V
 

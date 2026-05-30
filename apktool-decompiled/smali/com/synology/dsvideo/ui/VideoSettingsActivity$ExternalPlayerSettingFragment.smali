@@ -28,7 +28,7 @@
 .method public onCreateGuidance(Landroid/os/Bundle;)Landroid/support/v17/leanback/widget/GuidanceStylist$Guidance;
     .locals 3
 
-    const-string p1, "External Player"
+    const-string p1, "\u5916\u90e8\u64ad\u653e\u5668"
 
     invoke-virtual {p0}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$ExternalPlayerSettingFragment;->getActivity()Landroid/support/v4/app/FragmentActivity;
     move-result-object v0
@@ -66,7 +66,7 @@
     invoke-virtual {p2, v0, v1}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->id(J)Landroid/support/v17/leanback/widget/GuidedAction$BuilderBase;
     move-result-object p2
     check-cast p2, Landroid/support/v17/leanback/widget/GuidedAction$Builder;
-    const-string v0, "Auto"
+    const-string v0, "\u81ea\u52a8"
     invoke-virtual {p2, v0}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->title(Ljava/lang/CharSequence;)Landroid/support/v17/leanback/widget/GuidedAction$BuilderBase;
     move-result-object p2
     check-cast p2, Landroid/support/v17/leanback/widget/GuidedAction$Builder;
@@ -186,7 +186,7 @@
     invoke-virtual {p2, v0, v1}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->id(J)Landroid/support/v17/leanback/widget/GuidedAction$BuilderBase;
     move-result-object p2
     check-cast p2, Landroid/support/v17/leanback/widget/GuidedAction$Builder;
-    const-string v0, "System Default"
+    const-string v0, "\u7cfb\u7edf\u9ed8\u8ba4"
     invoke-virtual {p2, v0}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->title(Ljava/lang/CharSequence;)Landroid/support/v17/leanback/widget/GuidedAction$BuilderBase;
     move-result-object p2
     check-cast p2, Landroid/support/v17/leanback/widget/GuidedAction$Builder;

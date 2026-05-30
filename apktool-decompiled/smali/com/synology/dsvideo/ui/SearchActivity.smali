@@ -6,6 +6,9 @@
 # instance fields
 .field private mFragment:Lcom/synology/dsvideo/ui/SearchFragment;
 
+# [MOD] 双击返回退出搜索页
+.field private mLastBackPressTime:J
+
 
 # direct methods
 .method public constructor <init>()V
@@ -48,39 +51,33 @@
     return-void
 .end method
 
-# [MOD] 修复：IME 打开时按返回键仅关闭输入法，不退出搜索页
+# [MOD] 双击返回键退出搜索页（2秒内连按两次）
 .method public onBackPressed()V
-    .locals 3
+    .locals 6
 
-    # 获取 InputMethodManager
-    const-string v0, "input_method"
-    invoke-virtual {p0, v0}, Lcom/synology/dsvideo/ui/SearchActivity;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
-    move-result-object v0
-    check-cast v0, Landroid/view/inputmethod/InputMethodManager;
+    # 获取当前时间
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v0
 
-    # 检查 IME 是否激活
-    if-eqz v0, :cond_super
-    invoke-virtual {v0}, Landroid/view/inputmethod/InputMethodManager;->isActive()Z
-    move-result v1
-    if-eqz v1, :cond_super
+    # 读取上次按返回键时间
+    iget-wide v2, p0, Lcom/synology/dsvideo/ui/SearchActivity;->mLastBackPressTime:J
 
-    # IME 激活，尝试隐藏
-    invoke-virtual {p0}, Lcom/synology/dsvideo/ui/SearchActivity;->getCurrentFocus()Landroid/view/View;
-    move-result-object v1
-    if-eqz v1, :cond_super
+    # 计算间隔
+    sub-long v4, v0, v2
+    const-wide/16 v2, 0x7d0
 
-    invoke-virtual {v1}, Landroid/view/View;->getWindowToken()Landroid/os/IBinder;
-    move-result-object v2
-    const/4 v1, 0x0
-    invoke-virtual {v0, v2, v1}, Landroid/view/inputmethod/InputMethodManager;->hideSoftInputFromWindow(Landroid/os/IBinder;I)Z
-    move-result v0
-    # 如果成功隐藏了 IME，就不调用 super（不退出）
-    if-nez v0, :cond_return
+    # 间隔 < 2000ms → 真正退出
+    cmp-long v4, v4, v2
+    if-gez v4, :cond_first_press
 
-    :cond_super
     invoke-super {p0}, Landroid/support/v4/app/FragmentActivity;->onBackPressed()V
+    goto :goto_return
 
-    :cond_return
+    :cond_first_press
+    # 第一次按：记录时间，不退出
+    iput-wide v0, p0, Lcom/synology/dsvideo/ui/SearchActivity;->mLastBackPressTime:J
+
+    :goto_return
     return-void
 .end method
 
