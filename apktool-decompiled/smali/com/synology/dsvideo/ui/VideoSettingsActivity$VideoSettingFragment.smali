@@ -330,6 +330,23 @@
     .line 142
     invoke-interface {p1, v0}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
+    # [MOD] 添加 Auto Resume 设置项 (id=7)
+    new-instance v0, Landroid/support/v17/leanback/widget/GuidedAction$Builder;
+    invoke-virtual {p0}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$VideoSettingFragment;->getActivity()Landroid/support/v4/app/FragmentActivity;
+    move-result-object v1
+    invoke-direct {v0, v1}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;-><init>(Landroid/content/Context;)V
+    const-wide/16 v1, 0x7
+    invoke-virtual {v0, v1, v2}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->id(J)Landroid/support/v17/leanback/widget/GuidedAction$BuilderBase;
+    move-result-object v0
+    check-cast v0, Landroid/support/v17/leanback/widget/GuidedAction$Builder;
+    const-string v1, "Auto Resume"
+    invoke-virtual {v0, v1}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->title(Ljava/lang/CharSequence;)Landroid/support/v17/leanback/widget/GuidedAction$BuilderBase;
+    move-result-object v0
+    check-cast v0, Landroid/support/v17/leanback/widget/GuidedAction$Builder;
+    invoke-virtual {v0}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->build()Landroid/support/v17/leanback/widget/GuidedAction;
+    move-result-object v0
+    invoke-interface {p1, v0}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+
     return-void
 .end method
 
@@ -650,7 +667,24 @@
         :pswitch_2
         :pswitch_1
         :pswitch_0
+        :pswitch_7
     .end packed-switch
+
+    # [MOD] id=7: Auto Resume description
+    :pswitch_7
+    invoke-static {}, Lcom/synology/dsvideo/GeneralConfig;->getAutoResume()Z
+    move-result v2
+    if-eqz v2, :cond_ar_off
+    invoke-virtual {p0, v5}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$VideoSettingFragment;->getString(I)Ljava/lang/String;
+    move-result-object v2
+    goto :goto_ar_set
+    :cond_ar_off
+    invoke-virtual {p0, v7}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$VideoSettingFragment;->getString(I)Ljava/lang/String;
+    move-result-object v2
+    :goto_ar_set
+    invoke-virtual {v1, v2}, Landroid/support/v17/leanback/widget/GuidedAction;->setDescription(Ljava/lang/CharSequence;)V
+    goto/16 :goto_0
+
 .end method
 
 
@@ -792,6 +826,14 @@
 
     invoke-static {v0, p1}, Landroid/support/v17/leanback/app/GuidedStepSupportFragment;->add(Landroid/support/v4/app/FragmentManager;Landroid/support/v17/leanback/app/GuidedStepSupportFragment;)I
 
+    goto :goto_0
+
+    # [MOD] id=7: Auto Resume 设置
+    :pswitch_7
+    new-instance p1, Lcom/synology/dsvideo/ui/VideoSettingsActivity$AutoResumeSettingFragment;
+    invoke-direct {p1}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$AutoResumeSettingFragment;-><init>()V
+    invoke-static {v0, p1}, Landroid/support/v17/leanback/app/GuidedStepSupportFragment;->add(Landroid/support/v4/app/FragmentManager;Landroid/support/v17/leanback/app/GuidedStepSupportFragment;)I
+
     :goto_0
     return-void
 
@@ -804,6 +846,7 @@
         :pswitch_2
         :pswitch_1
         :pswitch_0
+        :pswitch_7
     .end packed-switch
 .end method
 

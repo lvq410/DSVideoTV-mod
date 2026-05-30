@@ -2,7 +2,7 @@
 
 对群晖 DS Video Android TV 客户端的功能增强修改。
 
-**当前 Mod 版本：v0.1** | 基于原始版本：1.1.8-10085 (ww国际版)
+**当前 Mod 版本：v0.2** | 基于原始版本：1.1.8-10085 (ww国际版)
 
 ## 修改内容
 
@@ -47,6 +47,33 @@
 - `res/values/strings.xml` — 添加播放器名称和随机推荐字符串
 - `res/values/ids.xml` — 添加 orb_random ID
 - `res/layout/fragment_tab_container.xml` — 添加第 4 个 SearchOrbView
+
+### Feature 3: 已观看视频保留进度条
+- 原始设计中 watchRatio == 1.0（已观看）时进度条隐藏，和未看过的视频无法区分
+- 修改后显示满宽蓝色进度条
+- 修改 VideoCardPresenter、VideoDetailsLogoPresenter、FolderCardPresenter 中的 `< 1.0f` → `<= 1.0f`
+
+### Feature 4: 自动续播
+- 设置 → 视频设置 → Auto Resume 开关，默认开启
+- 开启后打开有进度的视频直接从上次位置继续播放，不弹确认框
+- 修改 PlayControlHelper.askResumeWatchStatus()
+
+### Feature 5: 默认值调整
+- 视频转码默认改为关闭（enable_transcode: true → false）
+- 标记未观看视频默认改为开启（display_unwatch_mark: false → true）
+
+### Feature 6: 客户端自算观看比例
+- VideoStation 服务端 watched_ratio 在 position/duration 很小时直接返回 0
+- 修改 VideoV2Vo$Additional.getWatchRatio()：返回 0 时从 files[0].position / duration 自行计算
+
+### Feature 7: 播放后进度即时更新
+- 播放返回后进度条立即反映新进度，无需等待网络请求完成
+- PlayControlHelper.onActivityResult() 同步存储 fileId + ratio 到 Common 静态字段
+- CustomVerticalGridFragment.onResume() 检查待更新标志，遍历 adapter 即时更新
+
+### Feature 8: Tab 顺序调整
+- Tab 顺序从「刚添加 → 最近观看 → ...」改为「**最近观看** → 刚添加 → ...」
+- 适用于 movie/tvshow/home_video 类型的视频库
 
 ## 原始 APK 分析
 

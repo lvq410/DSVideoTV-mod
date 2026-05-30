@@ -424,10 +424,70 @@
 .end method
 
 .method public onResume()V
-    .locals 4
+    .locals 6
 
     .line 235
     invoke-super {p0}, Landroid/support/v17/leanback/app/BrandedSupportFragment;->onResume()V
+
+    # [MOD] 检查待更新的播放进度并即时应用
+    sget-boolean v0, Lcom/synology/dsvideo/Common;->sPendingWatchUpdate:Z
+    if-eqz v0, :cond_mod_skip
+
+    # 获取 adapter
+    invoke-virtual {p0}, Lcom/synology/dsvideo/leanback/app/CustomVerticalGridFragment;->getAdapter()Landroid/support/v17/leanback/widget/ObjectAdapter;
+    move-result-object v0
+    instance-of v1, v0, Landroid/support/v17/leanback/widget/ArrayObjectAdapter;
+    if-eqz v1, :cond_mod_skip
+
+    check-cast v0, Landroid/support/v17/leanback/widget/ArrayObjectAdapter;
+    sget-object v1, Lcom/synology/dsvideo/Common;->sUpdatedFileId:Ljava/lang/String;
+    if-eqz v1, :cond_mod_clear
+
+    # 遍历 adapter 查找匹配的 VideoItem
+    const/4 v2, 0x0
+    :goto_mod_loop
+    invoke-virtual {v0}, Landroid/support/v17/leanback/widget/ArrayObjectAdapter;->size()I
+    move-result v3
+    if-ge v2, v3, :cond_mod_clear
+
+    invoke-virtual {v0, v2}, Landroid/support/v17/leanback/widget/ArrayObjectAdapter;->get(I)Ljava/lang/Object;
+    move-result-object v3
+    instance-of v4, v3, Lcom/synology/dsvideo/model/VideoItem;
+    if-eqz v4, :cond_mod_next
+
+    check-cast v3, Lcom/synology/dsvideo/model/VideoItem;
+    invoke-virtual {v3}, Lcom/synology/dsvideo/model/VideoItem;->getAdditional()Lcom/synology/dsvideo/model/VideoItem$Additional;
+    move-result-object v4
+    if-eqz v4, :cond_mod_next
+
+    invoke-virtual {v4}, Lcom/synology/dsvideo/model/VideoItem$Additional;->getFiles()[Lcom/synology/dsvideo/model/VideoItem$File;
+    move-result-object v5
+    if-eqz v5, :cond_mod_next
+    array-length v4, v5
+    if-lez v4, :cond_mod_next
+
+    const/4 v4, 0x0
+    aget-object v5, v5, v4
+    invoke-virtual {v5}, Lcom/synology/dsvideo/model/VideoItem$File;->getId()Ljava/lang/String;
+    move-result-object v5
+    invoke-virtual {v1, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v5
+    if-eqz v5, :cond_mod_next
+
+    # 匹配到了，更新 watchRatio
+    sget v4, Lcom/synology/dsvideo/Common;->sUpdatedRatio:F
+    invoke-virtual {v3, v4}, Lcom/synology/dsvideo/model/VideoItem;->setWatchRatio(F)V
+
+    :cond_mod_next
+    add-int/lit8 v2, v2, 0x1
+    goto :goto_mod_loop
+
+    :cond_mod_clear
+    # 清除标志
+    const/4 v0, 0x0
+    sput-boolean v0, Lcom/synology/dsvideo/Common;->sPendingWatchUpdate:Z
+
+    :cond_mod_skip
 
     .line 236
     invoke-virtual {p0}, Lcom/synology/dsvideo/leanback/app/CustomVerticalGridFragment;->notifyDataChanged()V

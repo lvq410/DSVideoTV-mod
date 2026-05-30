@@ -787,6 +787,23 @@
 
     if-gez v0, :cond_0
 
+    # [MOD] 自动续播：开启时直接设置位置并打开流，不弹确认框
+    invoke-static {}, Lcom/synology/dsvideo/GeneralConfig;->getAutoResume()Z
+    move-result v0
+    if-eqz v0, :cond_show_dialog
+
+    # 自动续播：设置播放位置
+    iget-object v0, p0, Lcom/synology/dsvideo/PlayControlHelper;->mSelectedFile:Lcom/synology/dsvideo/model/VideoItem$File;
+    invoke-virtual {v0}, Lcom/synology/dsvideo/model/VideoItem$File;->getPosition()I
+    move-result v0
+    int-to-long v0, v0
+    const-wide/16 v2, 0x3e8
+    mul-long v0, v0, v2
+    iput-wide v0, p0, Lcom/synology/dsvideo/PlayControlHelper;->mPlayPositionMilliSecs:J
+    invoke-direct {p0}, Lcom/synology/dsvideo/PlayControlHelper;->openStream()V
+    goto :goto_0
+
+    :cond_show_dialog
     .line 1250
     new-instance v0, Landroid/app/AlertDialog$Builder;
 
@@ -4265,8 +4282,9 @@
 .end method
 
 # [MOD] 统一所有外部播放器的进度读取，无 position 时不更新服务器
+# [MOD] 同时同步存储 fileId + ratio 到 Common 静态字段供即时更新
 .method public onActivityResult(IILandroid/content/Intent;)V
-    .locals 4
+    .locals 6
 
     # intent 为 null → 返回
     if-nez p3, :cond_intent_ok
@@ -4281,6 +4299,15 @@
     return-void
 
     :cond_file_ok
+    # 预先获取 duration (ms) 用于 ratio 计算
+    invoke-virtual {p1}, Lcom/synology/dsvideo/model/VideoItem$File;->getDuration()Ljava/lang/String;
+    move-result-object v4
+    invoke-static {v4}, Lcom/synology/dsvideo/Utils;->getSecondsFromHMS(Ljava/lang/String;)I
+    move-result v4
+    int-to-long v4, v4
+    const-wide/16 v2, 0x3e8
+    mul-long v4, v4, v2
+
     # 尝试读取 MX Player 的 "position" (int, ms)
     const-string v0, "position"
     invoke-virtual {p3, v0}, Landroid/content/Intent;->hasExtra(Ljava/lang/String;)Z
@@ -4293,6 +4320,8 @@
     # position > 0 才更新
     if-lez v0, :cond_done
     int-to-long v0, v0
+    # 存储到 Common 静态字段
+    invoke-direct {p0, v0, v1, v4, v5}, Lcom/synology/dsvideo/PlayControlHelper;->storeProgressToCommon(JJ)V
     invoke-virtual {p0, v0, v1}, Lcom/synology/dsvideo/PlayControlHelper;->setWatchStatus(J)V
     goto :goto_done
 
@@ -4306,10 +4335,47 @@
     const-wide/16 v2, 0x0
     cmp-long p1, v0, v2
     if-lez p1, :cond_done
+    # 存储到 Common 静态字段
+    invoke-direct {p0, v0, v1, v4, v5}, Lcom/synology/dsvideo/PlayControlHelper;->storeProgressToCommon(JJ)V
     invoke-virtual {p0, v0, v1}, Lcom/synology/dsvideo/PlayControlHelper;->setWatchStatus(J)V
 
     :cond_done
     :goto_done
+    return-void
+.end method
+
+# [MOD] 将播放位置同步存储到 Common 静态字段
+# p1-p2: position (long, ms), p3-p4: durationMs (long)
+.method private storeProgressToCommon(JJ)V
+    .locals 3
+
+    # 获取 fileId
+    iget-object v0, p0, Lcom/synology/dsvideo/PlayControlHelper;->mSelectedFile:Lcom/synology/dsvideo/model/VideoItem$File;
+    invoke-virtual {v0}, Lcom/synology/dsvideo/model/VideoItem$File;->getId()Ljava/lang/String;
+    move-result-object v0
+    sput-object v0, Lcom/synology/dsvideo/Common;->sUpdatedFileId:Ljava/lang/String;
+
+    # 计算 ratio = position / durationMs
+    const-wide/16 v0, 0x0
+    cmp-long v2, p3, v0
+    if-lez v2, :cond_no_ratio
+
+    long-to-float v0, p1
+    long-to-float v1, p3
+    div-float/2addr v0, v1
+    const/high16 v1, 0x3f800000    # 1.0f
+    invoke-static {v0, v1}, Ljava/lang/Math;->min(FF)F
+    move-result v0
+    sput v0, Lcom/synology/dsvideo/Common;->sUpdatedRatio:F
+    goto :goto_set_flag
+
+    :cond_no_ratio
+    const/4 v0, 0x0
+    sput v0, Lcom/synology/dsvideo/Common;->sUpdatedRatio:F
+
+    :goto_set_flag
+    const/4 v0, 0x1
+    sput-boolean v0, Lcom/synology/dsvideo/Common;->sPendingWatchUpdate:Z
     return-void
 .end method
 

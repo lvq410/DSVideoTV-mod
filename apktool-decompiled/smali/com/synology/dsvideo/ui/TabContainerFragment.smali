@@ -633,28 +633,31 @@
         0x7f100020
     .end array-data
 
+    # [MOD] home_video (with timeline): 最近观看 → 刚添加 → 时间线 → 全部 → 按文件夹
     :array_2
     .array-data 4
-        0x7f100114
         0x7f100117
+        0x7f100114
         0x7f100193
         0x7f100020
         0x7f100029
     .end array-data
 
+    # [MOD] home_video (without timeline): 最近观看 → 刚添加 → 最近录制 → 全部 → 按文件夹
     :array_3
     .array-data 4
-        0x7f100114
         0x7f100117
+        0x7f100114
         0x7f100115
         0x7f100020
         0x7f100029
     .end array-data
 
+    # [MOD] Tab 顺序调整：最近观看 → 刚添加 → 最近上映 → 全部 → 按文件夹
     :array_4
     .array-data 4
-        0x7f100114
         0x7f100117
+        0x7f100114
         0x7f100116
         0x7f100020
         0x7f100029

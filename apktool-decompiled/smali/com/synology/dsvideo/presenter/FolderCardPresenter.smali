@@ -131,7 +131,8 @@
 
     cmpg-float v1, p2, v1
 
-    if-gez v1, :cond_0
+    # [MOD] watchRatio == 1.0 也显示满宽进度条
+    if-gtz v1, :cond_0
 
     int-to-float v0, v0
 

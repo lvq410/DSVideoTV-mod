@@ -63,6 +63,9 @@
 
     const-string v1, "display_unwatch_mark"
 
+    # [MOD] 默认值改为 true（原始为 false）
+    const/4 v2, 0x1
+
     .line 141
     invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
 
@@ -115,7 +118,8 @@
 
     const-string v1, "enable_transcode"
 
-    const/4 v2, 0x1
+    # [MOD] 默认值改为 false（原始为 true）
+    const/4 v2, 0x0
 
     .line 121
     invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
@@ -324,6 +328,41 @@
     move-result-object v0
     const-string v1, "external_player"
     invoke-interface {v0, v1, p0}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+    move-result-object v0
+    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
+    return-void
+.end method
+
+# [MOD] 自动续播开关
+.method public static getAutoResume()Z
+    .locals 3
+
+    invoke-static {}, Lcom/synology/dsvideo/App;->getContext()Landroid/content/Context;
+    move-result-object v0
+    const-string v1, "general_pref"
+    const/4 v2, 0x0
+    invoke-virtual {v0, v1, v2}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+    move-result-object v0
+    const-string v1, "auto_resume"
+    const/4 v2, 0x1
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
+    move-result v0
+    return v0
+.end method
+
+.method public static setAutoResume(Z)V
+    .locals 3
+
+    invoke-static {}, Lcom/synology/dsvideo/App;->getContext()Landroid/content/Context;
+    move-result-object v0
+    const-string v1, "general_pref"
+    const/4 v2, 0x0
+    invoke-virtual {v0, v1, v2}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+    move-result-object v0
+    invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+    move-result-object v0
+    const-string v1, "auto_resume"
+    invoke-interface {v0, v1, p0}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
     move-result-object v0
     invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
     return-void
