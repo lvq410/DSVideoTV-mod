@@ -34,7 +34,7 @@
 
 ## 安装说明
 
-1. 下载 `DSVideoTV-1.1.8-10085-mod-v1.0.apk`
+1. 从 [Releases](../../releases) 下载最新版 APK
 2. 如果已安装原版 DS Video TV，需要先卸载（签名不同无法覆盖）
 3. 通过 U 盘或 ADB 安装 APK：`adb install DSVideoTV-1.1.8-10085-mod-v1.0.apk`
 4. 后续 Mod 版本更新可直接覆盖安装：`adb install -r <新版本.apk>`
