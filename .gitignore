@@ -23,3 +23,4 @@ helper-src/dex/
 # OS
 .DS_Store
 Thumbs.db
+apktool-decompiled/build/

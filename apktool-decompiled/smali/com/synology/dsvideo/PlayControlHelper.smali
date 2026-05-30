@@ -787,6 +787,26 @@
 
     if-gez v0, :cond_0
 
+    # [MOD] 自动续播：开启时直接设置位置并打开流，不弹确认框
+    invoke-static {}, Lcom/synology/dsvideo/GeneralConfig;->getAutoResume()Z
+    move-result v0
+    if-eqz v0, :cond_show_dialog
+
+    # 自动续播：设置播放位置（int 乘法避免 wide 寄存器不足）
+    iget-object v0, p0, Lcom/synology/dsvideo/PlayControlHelper;->mSelectedFile:Lcom/synology/dsvideo/model/VideoItem$File;
+    invoke-virtual {v0}, Lcom/synology/dsvideo/model/VideoItem$File;->getPosition()I
+    move-result v0
+    const/16 v1, 0x3e8
+    mul-int/2addr v0, v1
+    int-to-long v0, v0
+    iput-wide v0, p0, Lcom/synology/dsvideo/PlayControlHelper;->mPlayPositionMilliSecs:J
+    invoke-direct {p0}, Lcom/synology/dsvideo/PlayControlHelper;->openStream()V
+    # 重置寄存器类型避免合并点 VerifyError
+    const/4 v0, 0x0
+    const/4 v1, 0x0
+    goto :goto_0
+
+    :cond_show_dialog
     .line 1250
     new-instance v0, Landroid/app/AlertDialog$Builder;
 
@@ -4264,109 +4284,111 @@
     return v1
 .end method
 
+# [MOD] 统一所有外部播放器的进度读取，无 position 时不更新服务器
+# [MOD] 同时同步存储 fileId + ratio 到 Common 静态字段供即时更新
 .method public onActivityResult(IILandroid/content/Intent;)V
-    .locals 4
+    .locals 6
 
-    if-nez p3, :cond_0
-
+    # intent 为 null → 返回
+    if-nez p3, :cond_intent_ok
     return-void
 
-    .line 1657
-    :cond_0
+    :cond_intent_ok
     invoke-virtual {p0}, Lcom/synology/dsvideo/PlayControlHelper;->closeStream()V
 
-    const/16 p2, 0x54e
-
-    if-ne p1, p2, :cond_1
-
+    # mSelectedFile 为 null → 返回
+    iget-object p1, p0, Lcom/synology/dsvideo/PlayControlHelper;->mSelectedFile:Lcom/synology/dsvideo/model/VideoItem$File;
+    if-nez p1, :cond_file_ok
     return-void
 
-    .line 1663
-    :cond_1
-    iget-object p2, p0, Lcom/synology/dsvideo/PlayControlHelper;->mSelectedFile:Lcom/synology/dsvideo/model/VideoItem$File;
-
-    if-nez p2, :cond_2
-
-    return-void
-
-    .line 1666
-    :cond_2
-    invoke-virtual {p2}, Lcom/synology/dsvideo/model/VideoItem$File;->getDuration()Ljava/lang/String;
-
-    move-result-object p2
-
-    invoke-static {p2}, Lcom/synology/dsvideo/Utils;->getSecondsFromHMS(Ljava/lang/String;)I
-
-    move-result p2
-
-    int-to-long v0, p2
-
+    :cond_file_ok
+    # 预先获取 duration (ms) 用于 ratio 计算
+    invoke-virtual {p1}, Lcom/synology/dsvideo/model/VideoItem$File;->getDuration()Ljava/lang/String;
+    move-result-object v4
+    invoke-static {v4}, Lcom/synology/dsvideo/Utils;->getSecondsFromHMS(Ljava/lang/String;)I
+    move-result v4
+    int-to-long v4, v4
     const-wide/16 v2, 0x3e8
+    mul-long v4, v4, v2
 
-    mul-long v0, v0, v2
+    # 尝试读取 MX Player 的 "position" (int, ms)
+    const-string v0, "position"
+    invoke-virtual {p3, v0}, Landroid/content/Intent;->hasExtra(Ljava/lang/String;)Z
+    move-result v1
+    if-eqz v1, :cond_check_vlc
 
-    const/16 p2, 0x54d
-
-    if-ne p1, p2, :cond_4
-
-    const-string p1, "position"
-
-    .line 1670
-    invoke-virtual {p3, p1}, Landroid/content/Intent;->hasExtra(Ljava/lang/String;)Z
-
-    move-result p2
-
-    if-eqz p2, :cond_3
-
-    const/4 p2, 0x0
-
-    .line 1671
-    invoke-virtual {p3, p1, p2}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
-
-    move-result p1
-
-    int-to-long p1, p1
-
-    .line 1672
-    invoke-virtual {p0, p1, p2}, Lcom/synology/dsvideo/PlayControlHelper;->setWatchStatus(J)V
-
-    goto :goto_0
-
-    .line 1674
-    :cond_3
+    const/4 v1, 0x0
+    invoke-virtual {p3, v0, v1}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
+    move-result v0
+    # position > 0 才更新
+    if-lez v0, :cond_done
+    int-to-long v0, v0
     invoke-virtual {p0, v0, v1}, Lcom/synology/dsvideo/PlayControlHelper;->setWatchStatus(J)V
+    goto :goto_done
 
-    goto :goto_0
-
-    :cond_4
-    const/16 p2, 0x54f
-
-    if-ne p1, p2, :cond_6
-
-    const-string p1, "extra_position"
-
+    :cond_check_vlc
+    # 尝试读取 VLC 的 "extra_position" (long, ms)
+    const-string v0, "extra_position"
     const-wide/16 v2, -0x1
-
-    .line 1678
-    invoke-virtual {p3, p1, v2, v3}, Landroid/content/Intent;->getLongExtra(Ljava/lang/String;J)J
-
-    move-result-wide p1
-
-    cmp-long p3, p1, v2
-
-    if-nez p3, :cond_5
-
-    .line 1680
+    invoke-virtual {p3, v0, v2, v3}, Landroid/content/Intent;->getLongExtra(Ljava/lang/String;J)J
+    move-result-wide v0
+    # extra_position > 0 才更新
+    const-wide/16 v2, 0x0
+    cmp-long p1, v0, v2
+    if-lez p1, :cond_check_completion
     invoke-virtual {p0, v0, v1}, Lcom/synology/dsvideo/PlayControlHelper;->setWatchStatus(J)V
+    goto :goto_done
 
-    goto :goto_0
+    :cond_check_completion
+    # [MOD] 没有 position 也没有 extra_position → 检查 MX Player 的 end_by=playback_completion
+    const-string v0, "end_by"
+    invoke-virtual {p3, v0}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v0
+    const-string v1, "playback_completion"
+    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v0
+    if-eqz v0, :cond_done
 
-    .line 1682
-    :cond_5
-    invoke-virtual {p0, p1, p2}, Lcom/synology/dsvideo/PlayControlHelper;->setWatchStatus(J)V
+    # 自然播放完成：用全时长标记为看完
+    invoke-virtual {p0, v4, v5}, Lcom/synology/dsvideo/PlayControlHelper;->setWatchStatus(J)V
 
-    :cond_6
-    :goto_0
+    :cond_done
+    :goto_done
+    return-void
+.end method
+
+# [MOD] 将播放位置同步存储到 Common 静态字段
+# p1-p2: position (long, ms), p3-p4: durationMs (long)
+.method private storeProgressToCommon(JJ)V
+    .locals 3
+
+    # 获取 fileId
+    iget-object v0, p0, Lcom/synology/dsvideo/PlayControlHelper;->mSelectedFile:Lcom/synology/dsvideo/model/VideoItem$File;
+    invoke-virtual {v0}, Lcom/synology/dsvideo/model/VideoItem$File;->getId()Ljava/lang/String;
+    move-result-object v0
+    sput-object v0, Lcom/synology/dsvideo/Common;->sUpdatedFileId:Ljava/lang/String;
+
+    # 计算 ratio = position / durationMs
+    const-wide/16 v0, 0x0
+    cmp-long v2, p3, v0
+    if-lez v2, :cond_no_ratio
+
+    long-to-float v0, p1
+    long-to-float v1, p3
+    div-float/2addr v0, v1
+    const/high16 v1, 0x3f800000    # 1.0f
+    invoke-static {v0, v1}, Ljava/lang/Math;->min(FF)F
+    move-result v0
+    sput v0, Lcom/synology/dsvideo/Common;->sUpdatedRatio:F
+    goto :goto_set_flag
+
+    :cond_no_ratio
+    const/4 v0, 0x0
+    sput v0, Lcom/synology/dsvideo/Common;->sUpdatedRatio:F
+
+    :goto_set_flag
+    const/4 v0, 0x1
+    sput-boolean v0, Lcom/synology/dsvideo/Common;->sPendingWatchUpdate:Z
     return-void
 .end method
 
@@ -4588,6 +4610,77 @@
 
     .line 1583
     invoke-virtual {v1, v0, v2}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Z)Landroid/content/Intent;
+
+    # [MOD] 检查用户选择的外部播放器偏好
+    invoke-static {}, Lcom/synology/dsvideo/GeneralConfig;->getExternalPlayer()Ljava/lang/String;
+    move-result-object v0
+    const-string v2, "auto"
+    invoke-virtual {v0, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v2
+    if-nez v2, :cond_mod_auto_detect
+
+    # 非 auto：映射偏好值到包名
+    const-string v2, "mx_pro"
+    invoke-virtual {v0, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v2
+    if-eqz v2, :cond_mod_p1
+    const-string v0, "com.mxtech.videoplayer.pro"
+    goto :cond_mod_set_pkg
+
+    :cond_mod_p1
+    const-string v2, "mx_free"
+    invoke-virtual {v0, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v2
+    if-eqz v2, :cond_mod_p2
+    const-string v0, "com.mxtech.videoplayer.ad"
+    goto :cond_mod_set_pkg
+
+    :cond_mod_p2
+    const-string v2, "vlc"
+    invoke-virtual {v0, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v2
+    if-eqz v2, :cond_mod_p3
+    const-string v0, "org.videolan.vlc"
+    goto :cond_mod_set_pkg
+
+    :cond_mod_p3
+    const-string v2, "nplayer"
+    invoke-virtual {v0, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v2
+    if-eqz v2, :cond_mod_p4
+    const-string v0, "com.newin.nplayer.pro"
+    goto :cond_mod_set_pkg
+
+    :cond_mod_p4
+    const-string v2, "mpv"
+    invoke-virtual {v0, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v2
+    if-eqz v2, :cond_mod_p5
+    const-string v0, "is.xyz.mpv"
+    goto :cond_mod_set_pkg
+
+    :cond_mod_p5
+    # system_default 或未知值：不设包名
+    const/4 v0, 0x0
+
+    :cond_mod_set_pkg
+    invoke-virtual {v1, v0}, Landroid/content/Intent;->setPackage(Ljava/lang/String;)Landroid/content/Intent;
+
+    # 非 null 包时检查是否已安装，未安装则回退到自动检测
+    if-eqz v0, :cond_mod_do_launch
+    invoke-static {v1}, Lcom/synology/dsvideo/Utils;->isIntentAvailable(Landroid/content/Intent;)Z
+    move-result v0
+    if-nez v0, :cond_mod_do_launch
+    goto :cond_mod_auto_detect
+
+    :cond_mod_do_launch
+    invoke-static {}, Lcom/synology/dsvideo/PinCodeManager;->skipClearPinCodeOnce()V
+    const/16 v0, 0x54d
+    invoke-virtual {p1, v1, v0}, Landroid/support/v4/app/Fragment;->startActivityForResult(Landroid/content/Intent;I)V
+    return-void
+
+    :cond_mod_auto_detect
+    # 回退到原始的自动检测逻辑
 
     const-string v0, "com.mxtech.videoplayer.pro"
 
@@ -5098,8 +5191,40 @@
 .end method
 
 .method public setWatchStatus(J)V
-    .locals 1
+    .locals 4
 
+    # [MOD] 存储进度到 Common 静态字段供即时更新（覆盖内置播放器 + 外部播放器所有路径）
+    iget-object v0, p0, Lcom/synology/dsvideo/PlayControlHelper;->mSelectedFile:Lcom/synology/dsvideo/model/VideoItem$File;
+    if-eqz v0, :cond_skip_store
+
+    # 存储 fileId
+    invoke-virtual {v0}, Lcom/synology/dsvideo/model/VideoItem$File;->getId()Ljava/lang/String;
+    move-result-object v1
+    sput-object v1, Lcom/synology/dsvideo/Common;->sUpdatedFileId:Ljava/lang/String;
+
+    # 计算 ratio = position(ms) / duration(ms)
+    invoke-virtual {v0}, Lcom/synology/dsvideo/model/VideoItem$File;->getDuration()Ljava/lang/String;
+    move-result-object v0
+    invoke-static {v0}, Lcom/synology/dsvideo/Utils;->getSecondsFromHMS(Ljava/lang/String;)I
+    move-result v0
+    if-lez v0, :cond_skip_store
+
+    int-to-long v0, v0
+    const-wide/16 v2, 0x3e8
+    mul-long/2addr v0, v2
+    # v0:v1 = durationMs, p1:p2 = positionMs
+    long-to-float v2, p1
+    long-to-float v3, v0
+    div-float/2addr v2, v3
+    const/high16 v3, 0x3f800000    # 1.0f
+    invoke-static {v2, v3}, Ljava/lang/Math;->min(FF)F
+    move-result v2
+    sput v2, Lcom/synology/dsvideo/Common;->sUpdatedRatio:F
+
+    const/4 v0, 0x1
+    sput-boolean v0, Lcom/synology/dsvideo/Common;->sPendingWatchUpdate:Z
+
+    :cond_skip_store
     const/4 v0, 0x0
 
     .line 1317

@@ -285,12 +285,54 @@
     return-object v0
 .end method
 
+# [MOD] 客户端自算观看比例：服务端返回 0 但有 position 时自行计算
 .method public getWatchRatio()F
-    .locals 1
+    .locals 5
 
-    .line 131
     iget v0, p0, Lcom/synology/dsvideo/model/vo/VideoV2Vo$Additional;->watched_ratio:F
 
+    # 如果服务端返回非 0，直接用服务端值
+    const/4 v1, 0x0
+    cmpl-float v1, v0, v1
+    if-nez v1, :cond_return_v0
+
+    # watched_ratio == 0，检查 files[0].position
+    invoke-virtual {p0}, Lcom/synology/dsvideo/model/vo/VideoV2Vo$Additional;->getFiles()[Lcom/synology/dsvideo/model/vo/VideoVo$FileVo;
+    move-result-object v1
+    if-eqz v1, :cond_return_v0
+    array-length v2, v1
+    if-lez v2, :cond_return_v0
+
+    # 获取 files[0]
+    const/4 v2, 0x0
+    aget-object v1, v1, v2
+
+    # 获取 position (int, 秒)
+    invoke-virtual {v1}, Lcom/synology/dsvideo/model/vo/VideoVo$FileVo;->getPosition()I
+    move-result v2
+    if-lez v2, :cond_return_v0
+
+    # 获取 duration (String, "HH:MM:SS")
+    invoke-virtual {v1}, Lcom/synology/dsvideo/model/vo/VideoVo$FileVo;->getDuration()Ljava/lang/String;
+    move-result-object v1
+    if-eqz v1, :cond_return_v0
+
+    # 使用 Utils.getSecondsFromHMS 解析 duration
+    invoke-static {v1}, Lcom/synology/dsvideo/Utils;->getSecondsFromHMS(Ljava/lang/String;)I
+    move-result v1
+    if-lez v1, :cond_return_v0
+
+    # 计算 ratio = position / duration
+    int-to-float v2, v2
+    int-to-float v1, v1
+    div-float v0, v2, v1
+
+    # 限制在 0.0 ~ 1.0
+    const/high16 v1, 0x3f800000    # 1.0f
+    invoke-static {v0, v1}, Ljava/lang/Math;->min(FF)F
+    move-result v0
+
+    :cond_return_v0
     return v0
 .end method
 

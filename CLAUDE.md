@@ -1,164 +1,114 @@
 # DS Video TV Mod 项目
 
-对群晖 DS Video Android TV 客户端的功能增强修改。
+对群晖 DS Video Android TV 客户端的功能增强修改（群晖已停止维护此应用）。
 
-**基于原始版本：1.1.8-10085 (ww国际版)**
+**当前 Mod 版本：v1.0** | 基于原始版本：1.1.8-10085 (ww国际版)
 
-## 原始 APK 分析
+## 修改内容
 
-### 基本信息
-- 包名：`com.synology.dsvideo`（与手机版相同）
-- 版本：1.1.8 (versionCode 10085)
-- minSdk 21 / targetSdk 34 / compileSdk 34
-- UI 框架：Android TV Leanback library（横屏 TV 专用 UI）
-- 网络层：OkHttp3 + 自定义 SyHttpClient，JSON 解析用 Gson
-- 播放器：内置 ExoPlayer + 第三方播放器（VLC / MX Player）
-- 图片加载：Glide + OkHttp 集成
+### Bugfix 1: 搜索页返回键修复
+- 搜索页弹出输入法后按遥控器返回键，原版直接退出搜索页
+- 修改为双击返回键退出（2秒内连按两次），单次按下由系统处理 IME 关闭
+- 修改 `SearchActivity.smali` 和 `SearchGlobalActivity.smali`，添加 `onBackPressed()` + `mLastBackPressTime` 字段
 
-### 包结构
-```
-com.synology.dsvideo/
-├── App.java                    # Application，单例模式
-├── PlayControlHelper.java       # 核心播放控制（流打开/关闭、播放器启动、进度同步）
-├── CacheManager.java           # 视频信息缓存
-├── Common.java / Constants.java # 常量
-├── Utils.java                  # 工具方法
-├── GeneralConfig.java          # 全局配置
-├── data/
-│   └── FilterShareData.java    # 过滤条件共享（单例，跨 Activity 传递）
-├── exception/                  # API 异常
-├── leanback/                   # Leanback 自定义组件
-├── loader/                     # 数据加载器
-│   ├── VideoListLoader.java    # 视频列表（分页）
-│   ├── VideoSearchLoader.java  # 视频搜索
-│   ├── VideoFilterLoader.java  # 视频过滤
-│   ├── CollectionLoader.java   # 收藏夹
-│   └── ...
-├── model/
-│   ├── VideoItem.java          # 视频数据模型（含 Additional 内嵌类）
-│   ├── CastItem.java           # 演职人员模型（castType + cast）
-│   ├── FilterData.java         # 过滤条件构建
-│   └── p002vo/                 # API VO 对象（Gson 反序列化）
-│       ├── VideoV2Vo.java      # V2 API 视频 VO
-│       ├── VideoVo.java        # V1 API 视频 VO
-│       ├── Library.java        # 视频库模型
-│       └── ...
-├── net/
-│   ├── WebApiConnectionManager.java  # 网络请求管理器（所有 API 调用入口）
-│   ├── VideoStationAPI.java    # V1 API 名称常量
-│   └── VideoStation2API.java   # V2 API 名称常量
-├── p003ui/                     # UI 层
-│   ├── WelcomeActivity.java    # 启动页（LEANBACK_LAUNCHER）
-│   ├── LoginActivity.java      # 登录
-│   ├── MainActivity.java       # 主页（库列表 + 首页行）
-│   ├── VideoDetailsActivity.java    # 视频详情容器（仅 setContentView）
-│   ├── VideoDetailsFragment.java    # 视频详情（Leanback DetailsOverview）
-│   ├── TVShowDetailsActivity.java   # 剧集详情容器
-│   ├── TVShowDetailsFragment.java   # 剧集详情
-│   ├── FilterVideosActivity.java    # 过滤视频结果页
-│   ├── FilterVideoGridFragment.java # 过滤视频网格
-│   ├── FilterActivity.java          # 过滤条件选择
-│   ├── SearchActivity.java          # 搜索
-│   ├── PlaybackOverlayActivity.java # 播放器容器
-│   ├── PlaybackOverlayFragment.java # 播放器覆盖层
-│   ├── VideoSettingsActivity.java   # 视频设置
-│   └── widget/                      # 自定义 View
-│       ├── CastView.java            # 演员卡片 View
-│       ├── CastListRow.java         # 演员行（区分于普通 ListRow）
-│       └── ...
-├── player/
-│   ├── VideoPlayer.java        # ExoPlayer 封装
-│   ├── PlaybackControlHelper.java  # 播放控制
-│   └── ...
-└── presenter/                  # Leanback Presenter 层
-    ├── CastPresenter.java      # 演员卡片展示
-    ├── CastListRowPresenter.java    # 演员行展示
-    ├── VideoCardPresenter.java      # 视频卡片
-    ├── VideoDetailsDescriptionPresenter.java  # 详情描述
-    └── ...
-```
+### Bugfix 2: 播放进度同步修复
+- 外部播放器未返回 position 时，不再错误标记为"看完"
+- 统一所有外部播放器的进度读取逻辑，同时检查 `position`(MX Player) 和 `extra_position`(VLC)
+- MX Player 自然播放完成时返回 `end_by=playback_completion`（无 position），检测此标志后用全时长标记为看完
+- position <= 0 时跳过 setWatchStatus，避免用 0 覆盖已有进度
 
-### Activity 导航流
-```
-WelcomeActivity → LoginActivity → MainActivity
-                                      ↓
-                                VideoDetailsActivity (movie/home_video/tv_record)
-                                TVShowDetailsActivity (tvshow)
-                                      ↓
-                                PlaybackOverlayActivity (内置播放器)
-                                或 第三方播放器 Intent
-                                      ↓
-                                FilterVideosActivity (点击演员/导演卡片)
-```
+### Bugfix 3: 应用图标在所有应用中不可见
+- 原版 Manifest 只声明了 `LEANBACK_LAUNCHER`，在非 Leanback 桌面（如小米电视）中不可见
+- 添加 `LAUNCHER` category，兼容所有 Android TV 桌面
 
-### 与手机版的关键差异
+### Bugfix 4: 主页误退出
+- 主页按一次返回键就直接退出应用
+- 修改为双击返回退出，第一次按显示 Toast "再按一次退出"
 
-| 特性 | 手机版 (3.4.7-328) | TV 版 (1.1.8-10085) |
-|------|------------------|-------------------|
-| UI 框架 | 普通 Activity + Fragment | Leanback DetailsSupportFragment |
-| 演员显示 | 文本（ClickableSpan，mod后） | **独立卡片**（CastItem → CastPresenter → CastView） |
-| 演员点击 | mod 后可点击 | **原生已支持！** 点击 → FilterVideosActivity |
-| 编剧显示 | 有 | **缺失**（setupCastListRow 只添加 director + actor） |
-| 外部播放器 | mod 后可选择 | 固定优先级：VLC → MX Pro → MX Free → 系统默认 |
-| 进度同步 | mod 后修复 | **存在同样的 bug**（无 position 时设为全时长） |
-| 播放器 requestCode | mod 后统一为 0 | MX=1357, Other=1358, VLC=1359（各自独立） |
-| 随机推荐 | mod 后有 | 无 |
-| VideoItem.libraryId | mod 后添加 | **原生已有**（从 VideoV2Vo 解析） |
+### Feature 1: 外部播放器选择
+- 设置 → 视频设置 → 外部播放器 → 7 个选项（自动 / MX Player Pro / MX Player Free / VLC / nPlayer / mpv / 系统默认）
+- 选中后 description 显示当前播放器名
+- 非"自动"时自动设为第三方播放器模式（兼容 `isForceOpenThirdPartyPlayer()`）
+- 选中播放器未安装时自动回退到自动检测逻辑
 
-### 已有的演员过滤逻辑（TV 版原生）
+### Feature 2: 随机推荐
+- 视频库页面工具栏新增 shuffle 按钮（Search | Filter | Refresh | **Random**）
+- 点击打开随机推荐页面，加载当前库视频后 shuffle 取前 20 条
+- 页面顶部居中显示"随机推荐"标题
+- 随机模式下禁用无限滚动加载更多
 
-`VideoDetailsFragment.ItemViewClickedListener.onItemClicked()` 中：
-1. 点击 `CastItem` → 创建 `FilterData.Condition`
-2. 构建 `Library` 对象（使用 `mPlayControlHelper.getVideoItem().getLibraryId()` + 视频类型）
-3. 通过 `FilterShareData.getInstance().setLibrary(library)` 传递过滤条件
-4. 启动 `FilterVideosActivity`
+### Feature 3: 已观看视频保留进度条
+- 原始设计中 watchRatio == 1.0（已观看）时进度条隐藏，和未看过的视频无法区分
+- 修改后显示满宽蓝色进度条
+- 修改 VideoCardPresenter、VideoDetailsLogoPresenter、FolderCardPresenter 中的 `< 1.0f` → `<= 1.0f`
 
-**关键发现**：TV 版已原生支持演员/导演点击过滤，比手机版更完善！但缺少编剧(writer)。
+### Feature 4: 自动续播
+- 设置 → 视频设置 → 自动续播 开关，默认开启
+- 开启后打开有进度的视频直接从上次位置继续播放，不弹确认框
+- 修改 PlayControlHelper.askResumeWatchStatus()
 
-### 第三方播放器逻辑
+### Feature 5: 默认值调整
+- 视频转码默认改为关闭（enable_transcode: true → false）
+- 标记未观看视频默认改为开启（display_unwatch_mark: false → true）
 
-`PlayControlHelper.openThirdPartyPlayer()` 中：
-1. 获取 stream URL
-2. 优先尝试 VLC（硬编码 `org.videolan.vlc`）
-3. 再尝试 MX Player Pro/Free
-4. 最后用系统默认播放器
-5. 无可用播放器则弹错误对话框
+### Feature 6: 客户端自算观看比例
+- VideoStation 服务端 watched_ratio 在 position/duration 很小时直接返回 0
+- 修改 VideoV2Vo$Additional.getWatchRatio()：返回 0 时从 files[0].position / duration 自行计算
 
-`PlayControlHelper.onActivityResult()` 中：
-- MX Player (requestCode=1357): 读 `position` (int ms)
-- VLC (requestCode=1359): 读 `extra_position` (long ms)
-- Other (requestCode=1358): 不读取进度
-- **Bug**: MX 无 position 时 → `setWatchStatus(secondsFromHMS)` 标记为看完
-- **Bug**: VLC `extra_position=-1` 时 → 同样标记为看完
+### Feature 7: 播放后进度即时更新
+- 播放返回后进度条立即反映新进度，无需等待网络请求完成
+- PlayControlHelper.setWatchStatus() 同步存储 fileId + ratio 到 Common 静态字段
+- CustomVerticalGridFragment.onResume() 检查待更新标志，遍历 adapter 即时更新
 
-### Manifest 中已声明的外部播放器查询
-```xml
-<queries>
-    <package android:name="com.mxtech.videoplayer.pro"/>
-    <package android:name="com.mxtech.videoplayer.ad"/>
-    <package android:name="org.videolan.vlc"/>
-    <intent>
-        <action android:name="android.intent.action.VIEW"/>
-        <data android:mimeType="video/*"/>
-    </intent>
-</queries>
-```
+### Feature 8: Tab 顺序调整
+- Tab 顺序从「刚添加 → 最近观看 → ...」改为「**最近观看** → 刚添加 → ...」
+- 适用于 movie/tvshow/home_video 类型的视频库
+
+## 修改的文件（相对于 apktool-decompiled/）
+
+### Smali 修改
+- `smali/.../ui/SearchActivity.smali` — 双击返回退出搜索页
+- `smali/.../ui/SearchGlobalActivity.smali` — 同上
+- `smali/.../ui/MainActivity.smali` — 双击返回退出主页 + Toast
+- `smali/.../PlayControlHelper.smali` — onActivityResult() 进度修复 + end_by 检测 + openThirdPartyPlayer() 播放器选择 + askResumeWatchStatus() 自动续播 + setWatchStatus() 即时更新
+- `smali/.../GeneralConfig.smali` — 添加 getExternalPlayer()/setExternalPlayer()/getAutoResume()/setAutoResume()，修改 isForceOpenThirdPartyPlayer()，默认值调整
+- `smali/.../Common.smali` — 添加进度即时更新信号静态字段
+- `smali/.../ui/VideoSettingsActivity$VideoSettingFragment.smali` — 外部播放器 + 自动续播设置入口和 description
+- `smali/.../ui/TabContainerFragment.smali` — setupToolBar() 添加随机推荐按钮 + setupTabs() Tab 顺序调整
+- `smali/.../ui/FilterVideoGridFragment.smali` — 添加 mRandomMode 字段，onContentLoaded() shuffle，禁用 loadMore，随机推荐标题居中
+- `smali/.../leanback/app/CustomVerticalGridFragment.smali` — onResume() 进度即时更新
+- `smali/.../model/vo/VideoV2Vo$Additional.smali` — getWatchRatio() 客户端自算
+- `smali/.../presenter/VideoCardPresenter.smali` — watchRatio == 1.0 显示满宽进度条
+- `smali/.../presenter/VideoDetailsLogoPresenter.smali` — 同上
+- `smali/.../presenter/FolderCardPresenter.smali` — 同上
+
+### 新增文件
+- `smali/.../ui/VideoSettingsActivity$ExternalPlayerSettingFragment.smali` — 播放器选择设置页
+- `smali/.../ui/VideoSettingsActivity$AutoResumeSettingFragment.smali` — 自动续播设置页
+- `smali/.../ui/TabContainerFragment$7.smali` — 随机推荐按钮点击监听器
+- `res/drawable/icon_btn_shuffle.xml` — shuffle 图标（Material Design）
+
+### 资源修改
+- `AndroidManifest.xml` — 添加 LAUNCHER category + nPlayer/mpv 包查询
+- `res/values/strings.xml` — 添加播放器名称和随机推荐字符串
+- `res/values/ids.xml` — 添加 orb_random ID
+- `res/layout/fragment_tab_container.xml` — 添加第 4 个 SearchOrbView
 
 ## 目录结构
 
 ```
 DSVideoTV-mod/
 ├── AndroidTV-DSvideo.1.1.8-10085.ww.apk  # 原始 APK
-├── CLAUDE.md
+├── DSVideoTV-1.1.8-10085-mod-v1.0.apk    # Mod APK
+├── CLAUDE.md                              # 开发文档
+├── README.md                              # 用户文档
 ├── java_src/                              # jadx 反编译参考源码
-│   ├── resources/                         # 资源（AndroidManifest.xml 等）
-│   └── sources/                           # Java 源码
-└── apktool-decompiled/                    # apktool 反编译工作目录（smali + 资源）
+│   ├── resources/
+│   └── sources/
+└── apktool-decompiled/                    # apktool 反编译工作目录
 ```
 
 ## 本机环境
-
-同 DSVideo-mod 项目，参见 `D:\Workspace4Course\mine\DSVideo-mod\CLAUDE.md`
 
 | 工具 | 路径 |
 |------|------|
@@ -170,4 +120,45 @@ DSVideoTV-mod/
 
 ## 构建流程
 
-同 DSVideo-mod，参见其 CLAUDE.md 的构建流程章节。
+```bash
+export JAVA_HOME=D:/java/jdk-17.0.0.1
+export PATH=$JAVA_HOME/bin:$PATH
+BUILDTOOLS=$LOCALAPPDATA/Android/Sdk/build-tools/34.0.0
+
+# 1. 打包
+java -jar D:/ProgramFiles/apktool/apktool.jar b apktool-decompiled -o mod-tmp.apk
+
+# 2. zipalign（必须在签名前）
+$BUILDTOOLS/zipalign -f -p 4 mod-tmp.apk mod-aligned.apk
+
+# 3. 签名
+$BUILDTOOLS/apksigner sign --ks ../DSVideo-mod/dsvideo-sign.jks \
+  --ks-pass pass:dsvideo123 --key-pass pass:dsvideo123 --ks-key-alias dsvideo \
+  --out DSVideoTV-1.1.8-10085-mod-v1.0.apk mod-aligned.apk
+
+# 4. 安装（同签名可覆盖安装）
+adb install -r DSVideoTV-1.1.8-10085-mod-v1.0.apk
+```
+
+## 踩坑经验
+
+### APK 修改通用
+- **LEANBACK_LAUNCHER vs LAUNCHER**：TV 版只声明 LEANBACK_LAUNCHER，在小米等非标 Android TV 桌面上不可见。需同时添加 LAUNCHER category
+- **签名不兼容**：修改后签名与原版不同，首次安装必须先卸载。同 mod 签名后续可覆盖安装
+
+### Smali 修改
+- **VerifyError 寄存器越界**：`.locals 3` 时使用 `const-wide/16 v2, 0x3e8` 会占据 v2+v3，但 v3 不存在。改用 int 运算（`mul-int`）后再 `int-to-long` 避免 wide 寄存器
+- **VerifyError 合并点类型冲突**：auto-resume 分支中 v0:v1 变为 long，goto 到 `:goto_0` 后与 dialog 路径的 object 类型冲突。在 goto 前用 `const/4 v0, 0x0` + `const/4 v1, 0x0` 重置类型
+- **getStringExtra 参数个数**：`Intent.getStringExtra(String)` 只有 1 个参数，不像 `getIntExtra(String, int)` 有默认值参数。传 2 个参数会导致 `expected 3 registers, signature has 2` VerifyError
+- **进度条条件修改**：`cmpg-float` + `if-gez` 对应 `< 1.0f`，改为 `if-gtz` 即对应 `<= 1.0f`
+
+### 外部播放器行为差异
+- **MX Player 自然播放完成**：返回 `end_by=playback_completion` + `decode_mode=1`，**不返回 position**。需检测 `end_by` 标志
+- **MX Player 用户手动退出**：返回 `end_by=user` + `position=<ms>` + `duration=<ms>` + `decode_mode=1`
+- **VLC**：中途退出返回 `extra_position=<ms>`（long），自然播放完成返回 `extra_position=<总时长>`
+
+### TV 版架构特点
+- **Tab 使用 Fragment replace**，不是 ViewPager，无 offscreenPageLimit 概念
+- **进度更新通过 LocalBroadcast**（ACTION_UPDATE_VIEW），setWatchStatus 异步完成后广播
+- **进度即时更新需要同步存储**：在 setWatchStatus() 中同步写 Common 静态字段，onResume 读取后即时更新 adapter，不等网络回调
+- **SearchOrbView 新增 ID 需要 Resources.getIdentifier()**：apktool 重建时 R 类不会更新，新资源 ID 必须运行时动态查找

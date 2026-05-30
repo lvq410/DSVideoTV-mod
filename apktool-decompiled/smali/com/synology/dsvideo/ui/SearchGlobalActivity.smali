@@ -6,6 +6,9 @@
 # instance fields
 .field private mFragment:Lcom/synology/dsvideo/ui/SearchGlobalFragment;
 
+# [MOD] 双击返回退出搜索页
+.field private mLastBackPressTime:J
+
 
 # direct methods
 .method public constructor <init>()V
@@ -47,6 +50,32 @@
 
     return-void
 .end method
+
+# [MOD] 双击返回键退出搜索页（2秒内连按两次）
+.method public onBackPressed()V
+    .locals 6
+
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v0
+
+    iget-wide v2, p0, Lcom/synology/dsvideo/ui/SearchGlobalActivity;->mLastBackPressTime:J
+
+    sub-long v4, v0, v2
+    const-wide/16 v2, 0x7d0
+
+    cmp-long v4, v4, v2
+    if-gez v4, :cond_first_press
+
+    invoke-super {p0}, Landroid/support/v4/app/FragmentActivity;->onBackPressed()V
+    goto :goto_return
+
+    :cond_first_press
+    iput-wide v0, p0, Lcom/synology/dsvideo/ui/SearchGlobalActivity;->mLastBackPressTime:J
+
+    :goto_return
+    return-void
+.end method
+
 
 .method public onSearchRequested()Z
     .locals 2

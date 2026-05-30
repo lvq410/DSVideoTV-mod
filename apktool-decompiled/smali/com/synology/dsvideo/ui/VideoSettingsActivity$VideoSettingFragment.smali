@@ -154,10 +154,11 @@
 
     check-cast v0, Landroid/support/v17/leanback/widget/GuidedAction$Builder;
 
-    const v1, 0x7f1000a6
+    # [MOD] 标题改为 "External Player"
+    const-string v1, "\u5916\u90e8\u64ad\u653e\u5668"
 
     .line 122
-    invoke-virtual {v0, v1}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->title(I)Landroid/support/v17/leanback/widget/GuidedAction$BuilderBase;
+    invoke-virtual {v0, v1}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->title(Ljava/lang/CharSequence;)Landroid/support/v17/leanback/widget/GuidedAction$BuilderBase;
 
     move-result-object v0
 
@@ -329,6 +330,23 @@
     .line 142
     invoke-interface {p1, v0}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
+    # [MOD] 添加 Auto Resume 设置项 (id=7)
+    new-instance v0, Landroid/support/v17/leanback/widget/GuidedAction$Builder;
+    invoke-virtual {p0}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$VideoSettingFragment;->getActivity()Landroid/support/v4/app/FragmentActivity;
+    move-result-object v1
+    invoke-direct {v0, v1}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;-><init>(Landroid/content/Context;)V
+    const-wide/16 v1, 0x7
+    invoke-virtual {v0, v1, v2}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->id(J)Landroid/support/v17/leanback/widget/GuidedAction$BuilderBase;
+    move-result-object v0
+    check-cast v0, Landroid/support/v17/leanback/widget/GuidedAction$Builder;
+    const-string v1, "\u81ea\u52a8\u7eed\u64ad"
+    invoke-virtual {v0, v1}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->title(Ljava/lang/CharSequence;)Landroid/support/v17/leanback/widget/GuidedAction$BuilderBase;
+    move-result-object v0
+    check-cast v0, Landroid/support/v17/leanback/widget/GuidedAction$Builder;
+    invoke-virtual {v0}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->build()Landroid/support/v17/leanback/widget/GuidedAction;
+    move-result-object v0
+    invoke-interface {p1, v0}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+
     return-void
 .end method
 
@@ -427,27 +445,66 @@
 
     goto :goto_0
 
-    .line 187
+    # [MOD] 显示当前选择的外部播放器名称
     :pswitch_1
-    invoke-static {}, Lcom/synology/dsvideo/GeneralConfig;->isForceOpenThirdPartyPlayer()Z
-
-    move-result v2
-
-    if-eqz v2, :cond_2
-
-    goto :goto_2
-
-    :cond_2
-    const v5, 0x7f100101
-
-    :goto_2
-    invoke-virtual {p0, v5}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$VideoSettingFragment;->getString(I)Ljava/lang/String;
-
+    invoke-static {}, Lcom/synology/dsvideo/GeneralConfig;->getExternalPlayer()Ljava/lang/String;
     move-result-object v2
 
+    # 映射偏好值到显示名
+    const-string v3, "mx_pro"
+    invoke-virtual {v2, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v3
+    if-eqz v3, :cond_uv1
+    const-string v2, "MX Player Pro"
+    goto :goto_uv_set
+
+    :cond_uv1
+    const-string v3, "mx_free"
+    invoke-virtual {v2, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v3
+    if-eqz v3, :cond_uv2
+    const-string v2, "MX Player Free"
+    goto :goto_uv_set
+
+    :cond_uv2
+    const-string v3, "vlc"
+    invoke-virtual {v2, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v3
+    if-eqz v3, :cond_uv3
+    const-string v2, "VLC"
+    goto :goto_uv_set
+
+    :cond_uv3
+    const-string v3, "nplayer"
+    invoke-virtual {v2, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v3
+    if-eqz v3, :cond_uv4
+    const-string v2, "nPlayer"
+    goto :goto_uv_set
+
+    :cond_uv4
+    const-string v3, "mpv"
+    invoke-virtual {v2, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v3
+    if-eqz v3, :cond_uv5
+    const-string v2, "mpv"
+    goto :goto_uv_set
+
+    :cond_uv5
+    const-string v3, "system_default"
+    invoke-virtual {v2, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v3
+    if-eqz v3, :cond_uv6
+    const-string v2, "\u7cfb\u7edf\u9ed8\u8ba4"
+    goto :goto_uv_set
+
+    :cond_uv6
+    const-string v2, "\u81ea\u52a8"
+
+    :goto_uv_set
     invoke-virtual {v1, v2}, Landroid/support/v17/leanback/widget/GuidedAction;->setDescription(Ljava/lang/CharSequence;)V
 
-    goto :goto_0
+    goto/16 :goto_0
 
     .line 183
     :pswitch_2
@@ -610,7 +667,24 @@
         :pswitch_2
         :pswitch_1
         :pswitch_0
+        :pswitch_7
     .end packed-switch
+
+    # [MOD] id=7: Auto Resume description
+    :pswitch_7
+    invoke-static {}, Lcom/synology/dsvideo/GeneralConfig;->getAutoResume()Z
+    move-result v2
+    if-eqz v2, :cond_ar_off
+    invoke-virtual {p0, v5}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$VideoSettingFragment;->getString(I)Ljava/lang/String;
+    move-result-object v2
+    goto :goto_ar_set
+    :cond_ar_off
+    invoke-virtual {p0, v7}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$VideoSettingFragment;->getString(I)Ljava/lang/String;
+    move-result-object v2
+    :goto_ar_set
+    invoke-virtual {v1, v2}, Landroid/support/v17/leanback/widget/GuidedAction;->setDescription(Ljava/lang/CharSequence;)V
+    goto/16 :goto_0
+
 .end method
 
 
@@ -694,11 +768,11 @@
 
     goto :goto_0
 
-    .line 91
+    # [MOD] 打开外部播放器选择页面
     :pswitch_1
-    new-instance p1, Lcom/synology/dsvideo/ui/VideoSettingsActivity$ForceOpenThirdPartyPlayerSettingFragment;
+    new-instance p1, Lcom/synology/dsvideo/ui/VideoSettingsActivity$ExternalPlayerSettingFragment;
 
-    invoke-direct {p1}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$ForceOpenThirdPartyPlayerSettingFragment;-><init>()V
+    invoke-direct {p1}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$ExternalPlayerSettingFragment;-><init>()V
 
     invoke-static {v0, p1}, Landroid/support/v17/leanback/app/GuidedStepSupportFragment;->add(Landroid/support/v4/app/FragmentManager;Landroid/support/v17/leanback/app/GuidedStepSupportFragment;)I
 
@@ -752,6 +826,14 @@
 
     invoke-static {v0, p1}, Landroid/support/v17/leanback/app/GuidedStepSupportFragment;->add(Landroid/support/v4/app/FragmentManager;Landroid/support/v17/leanback/app/GuidedStepSupportFragment;)I
 
+    goto :goto_0
+
+    # [MOD] id=7: Auto Resume 设置
+    :pswitch_7
+    new-instance p1, Lcom/synology/dsvideo/ui/VideoSettingsActivity$AutoResumeSettingFragment;
+    invoke-direct {p1}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$AutoResumeSettingFragment;-><init>()V
+    invoke-static {v0, p1}, Landroid/support/v17/leanback/app/GuidedStepSupportFragment;->add(Landroid/support/v4/app/FragmentManager;Landroid/support/v17/leanback/app/GuidedStepSupportFragment;)I
+
     :goto_0
     return-void
 
@@ -764,6 +846,7 @@
         :pswitch_2
         :pswitch_1
         :pswitch_0
+        :pswitch_7
     .end packed-switch
 .end method
 

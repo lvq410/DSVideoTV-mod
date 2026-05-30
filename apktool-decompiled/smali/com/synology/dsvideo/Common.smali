@@ -27,6 +27,13 @@
 
 .field public static final TV_RECORD:Ljava/lang/String; = "tv_record"
 
+# [MOD] 播放进度即时更新信号字段
+.field public static sPendingWatchUpdate:Z
+
+.field public static sUpdatedFileId:Ljava/lang/String;
+
+.field public static sUpdatedRatio:F
+
 
 # direct methods
 .method public constructor <init>()V

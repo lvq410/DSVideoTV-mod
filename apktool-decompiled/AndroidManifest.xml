@@ -11,6 +11,8 @@
         <package android:name="com.mxtech.videoplayer.pro"/>
         <package android:name="com.mxtech.videoplayer.ad"/>
         <package android:name="org.videolan.vlc"/>
+        <package android:name="com.newin.nplayer.pro"/>
+        <package android:name="is.xyz.mpv"/>
         <intent>
             <action android:name="android.intent.action.VIEW"/>
             <data android:mimeType="video/*"/>
@@ -23,6 +25,7 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
         <activity android:name="com.synology.dsvideo.ui.LoginActivity"/>

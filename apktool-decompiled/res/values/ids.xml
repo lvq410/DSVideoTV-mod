@@ -226,6 +226,7 @@
     <item type="id" name="ok" />
     <item type="id" name="onboarding_fragment_root" />
     <item type="id" name="orb_filter" />
+    <item type="id" name="orb_random" />
     <item type="id" name="orb_refresh" />
     <item type="id" name="orb_search" />
     <item type="id" name="otp" />

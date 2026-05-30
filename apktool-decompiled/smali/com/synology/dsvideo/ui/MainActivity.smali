@@ -2,6 +2,10 @@
 .super Landroid/support/v4/app/FragmentActivity;
 .source "MainActivity.java"
 
+# [MOD] 双击返回退出主页
+# instance fields
+.field private mLastBackPressTime:J
+
 
 # direct methods
 .method public constructor <init>()V
@@ -16,7 +20,7 @@
 
 # virtual methods
 .method public onBackPressed()V
-    .locals 2
+    .locals 6
 
     .line 38
     invoke-virtual {p0}, Lcom/synology/dsvideo/ui/MainActivity;->getSupportFragmentManager()Landroid/support/v4/app/FragmentManager;
@@ -71,10 +75,31 @@
 
     return-void
 
-    .line 51
+    # [MOD] 双击返回才退出，第一次按显示 Toast
     :cond_1
-    invoke-super {p0}, Landroid/support/v4/app/FragmentActivity;->onBackPressed()V
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v0
 
+    iget-wide v2, p0, Lcom/synology/dsvideo/ui/MainActivity;->mLastBackPressTime:J
+
+    sub-long v4, v0, v2
+    const-wide/16 v2, 0x7d0
+
+    cmp-long v4, v4, v2
+    if-gez v4, :cond_first_back
+
+    invoke-super {p0}, Landroid/support/v4/app/FragmentActivity;->onBackPressed()V
+    goto :goto_back_done
+
+    :cond_first_back
+    iput-wide v0, p0, Lcom/synology/dsvideo/ui/MainActivity;->mLastBackPressTime:J
+    const-string v0, "\u518d\u6309\u4e00\u6b21\u9000\u51fa"
+    const/4 v1, 0x0
+    invoke-static {p0, v0, v1}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+    move-result-object v0
+    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
+
+    :goto_back_done
     return-void
 .end method
 

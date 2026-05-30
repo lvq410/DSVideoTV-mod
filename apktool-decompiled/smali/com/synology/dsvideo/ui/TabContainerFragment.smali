@@ -633,28 +633,31 @@
         0x7f100020
     .end array-data
 
+    # [MOD] home_video (with timeline): 最近观看 → 刚添加 → 时间线 → 全部 → 按文件夹
     :array_2
     .array-data 4
-        0x7f100114
         0x7f100117
+        0x7f100114
         0x7f100193
         0x7f100020
         0x7f100029
     .end array-data
 
+    # [MOD] home_video (without timeline): 最近观看 → 刚添加 → 最近录制 → 全部 → 按文件夹
     :array_3
     .array-data 4
-        0x7f100114
         0x7f100117
+        0x7f100114
         0x7f100115
         0x7f100020
         0x7f100029
     .end array-data
 
+    # [MOD] Tab 顺序调整：最近观看 → 刚添加 → 最近上映 → 全部 → 按文件夹
     :array_4
     .array-data 4
-        0x7f100114
         0x7f100117
+        0x7f100114
         0x7f100116
         0x7f100020
         0x7f100029
@@ -690,7 +693,7 @@
 .end method
 
 .method private setupToolBar()V
-    .locals 3
+    .locals 4
 
     .line 156
     new-instance v0, Ljava/util/ArrayList;
@@ -790,6 +793,40 @@
     iget-object v1, p0, Lcom/synology/dsvideo/ui/TabContainerFragment;->toolBarItems:Ljava/util/List;
 
     invoke-interface {v1, v0}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+
+    # [MOD] 初始化随机推荐按钮
+    # 通过 Resources.getIdentifier 动态获取 orb_random 的 ID
+    invoke-virtual {p0}, Lcom/synology/dsvideo/ui/TabContainerFragment;->getResources()Landroid/content/res/Resources;
+    move-result-object v0
+    const-string v1, "orb_random"
+    const-string v2, "id"
+    invoke-virtual {p0}, Lcom/synology/dsvideo/ui/TabContainerFragment;->getActivity()Landroid/support/v4/app/FragmentActivity;
+    move-result-object v2
+    invoke-virtual {v2}, Landroid/support/v4/app/FragmentActivity;->getPackageName()Ljava/lang/String;
+    move-result-object v2
+    const-string v3, "id"
+    invoke-virtual {v0, v1, v3, v2}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
+    move-result v1
+    if-eqz v1, :cond_mod_skip_random
+
+    iget-object v0, p0, Lcom/synology/dsvideo/ui/TabContainerFragment;->mToolBar:Lcom/synology/dsvideo/ui/widget/CustomFocusLinearLayout;
+    invoke-virtual {v0, v1}, Lcom/synology/dsvideo/ui/widget/CustomFocusLinearLayout;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    check-cast v0, Landroid/support/v17/leanback/widget/SearchOrbView;
+
+    new-instance v1, Lcom/synology/dsvideo/ui/TabContainerFragment$7;
+    invoke-direct {v1, p0}, Lcom/synology/dsvideo/ui/TabContainerFragment$7;-><init>(Lcom/synology/dsvideo/ui/TabContainerFragment;)V
+    invoke-virtual {v0, v1}, Landroid/support/v17/leanback/widget/SearchOrbView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    new-instance v1, Landroid/support/v17/leanback/widget/SearchOrbView$Colors;
+    const/high16 v2, -0x1000000
+    invoke-direct {v1, v2}, Landroid/support/v17/leanback/widget/SearchOrbView$Colors;-><init>(I)V
+    invoke-virtual {v0, v1}, Landroid/support/v17/leanback/widget/SearchOrbView;->setOrbColors(Landroid/support/v17/leanback/widget/SearchOrbView$Colors;)V
+
+    iget-object v1, p0, Lcom/synology/dsvideo/ui/TabContainerFragment;->toolBarItems:Ljava/util/List;
+    invoke-interface {v1, v0}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+
+    :cond_mod_skip_random
 
     .line 202
     iget-object v0, p0, Lcom/synology/dsvideo/ui/TabContainerFragment;->mToolBar:Lcom/synology/dsvideo/ui/widget/CustomFocusLinearLayout;
