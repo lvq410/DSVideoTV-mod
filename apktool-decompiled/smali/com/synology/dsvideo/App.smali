@@ -87,6 +87,10 @@
     .line 38
     sput-object p0, Lcom/synology/dsvideo/App;->instance:Lcom/synology/dsvideo/App;
 
+    # [MOD] 初始化异常日志持久化
+    new-instance v0, Lcom/synology/dsvideo/CrashLogger;
+    invoke-direct {v0, p0}, Lcom/synology/dsvideo/CrashLogger;-><init>(Landroid/content/Context;)V
+
     .line 40
     invoke-static {p0}, Lcom/synology/sylib/security/KeyStoreHelper;->initDefaultSingleton(Landroid/content/Context;)Lcom/synology/sylib/security/KeyStoreHelper;
 

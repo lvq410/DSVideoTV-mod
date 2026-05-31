@@ -1499,16 +1499,7 @@
 .method public static getInstance()Lcom/synology/dsvideo/PlayControlHelper;
     .locals 1
 
-    .line 140
-    sget-object v0, Lcom/synology/dsvideo/PlayControlHelper;->sInstance:Lcom/synology/dsvideo/PlayControlHelper;
-
-    if-nez v0, :cond_0
-
-    .line 142
-    invoke-static {}, Lcom/synology/dsvideo/Utils;->showWelcomePage()V
-
-    .line 145
-    :cond_0
+    # [MOD] 进程死亡后 sInstance 为 null 时不再跳转主页，返回 null 让调用方处理
     sget-object v0, Lcom/synology/dsvideo/PlayControlHelper;->sInstance:Lcom/synology/dsvideo/PlayControlHelper;
 
     return-object v0

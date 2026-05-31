@@ -1980,6 +1980,18 @@
 
     move-result-object v1
 
+    # [MOD] 进程死亡后 PlayControlHelper 为 null → finish 回到上一页（VideoDetailsActivity 会自行重建）
+    if-nez v1, :cond_mod_helper_ok
+    invoke-virtual {p0}, Lcom/synology/dsvideo/ui/PlaybackOverlayFragment;->getActivity()Landroid/support/v4/app/FragmentActivity;
+    move-result-object v1
+    if-eqz v1, :cond_mod_helper_ok
+    invoke-virtual {v1}, Landroid/support/v4/app/FragmentActivity;->finish()V
+    return-void
+    :cond_mod_helper_ok
+    # 重新获取确保类型正确（避免合并点 VerifyError）
+    invoke-static {}, Lcom/synology/dsvideo/PlayControlHelper;->getInstance()Lcom/synology/dsvideo/PlayControlHelper;
+    move-result-object v1
+
     iput-object v1, p0, Lcom/synology/dsvideo/ui/PlaybackOverlayFragment;->mPlayControlHelper:Lcom/synology/dsvideo/PlayControlHelper;
 
     .line 213
