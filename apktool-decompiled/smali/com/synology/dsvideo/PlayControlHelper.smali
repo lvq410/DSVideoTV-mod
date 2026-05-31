@@ -4280,6 +4280,10 @@
 .method public onActivityResult(IILandroid/content/Intent;)V
     .locals 6
 
+    # [MOD] 停止保活服务
+    iget-object v0, p0, Lcom/synology/dsvideo/PlayControlHelper;->mContext:Landroid/content/Context;
+    invoke-static {v0}, Lcom/synology/dsvideo/PlaybackKeepAliveService;->stop(Landroid/content/Context;)V
+
     # intent 为 null → 返回
     if-nez p3, :cond_intent_ok
     return-void
@@ -4345,6 +4349,21 @@
 
     :cond_done
     :goto_done
+    # [MOD] 正常路径：清除 SP 中的播放上下文（不再需要恢复）
+    iget-object v0, p0, Lcom/synology/dsvideo/PlayControlHelper;->mContext:Landroid/content/Context;
+    if-eqz v0, :cond_skip_clear_ctx
+    invoke-static {v0}, Landroid/preference/PreferenceManager;->getDefaultSharedPreferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
+    move-result-object v0
+    invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+    move-result-object v0
+    const-string v1, "pending_ext_file_id"
+    invoke-interface {v0, v1}, Landroid/content/SharedPreferences$Editor;->remove(Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+    const-string v1, "pending_ext_duration_ms"
+    invoke-interface {v0, v1}, Landroid/content/SharedPreferences$Editor;->remove(Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+    const-string v1, "recovery_position_ms"
+    invoke-interface {v0, v1}, Landroid/content/SharedPreferences$Editor;->remove(Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
+    :cond_skip_clear_ctx
     return-void
 .end method
 
@@ -4427,6 +4446,34 @@
 
     .line 1555
     :cond_0
+
+    # [MOD] 保存播放上下文到 SharedPreferences（进程死亡恢复用）
+    iget-object v3, p0, Lcom/synology/dsvideo/PlayControlHelper;->mSelectedFile:Lcom/synology/dsvideo/model/VideoItem$File;
+    if-eqz v3, :cond_skip_save_ctx
+
+    invoke-virtual {v3}, Lcom/synology/dsvideo/model/VideoItem$File;->getId()Ljava/lang/String;
+    move-result-object v4
+
+    invoke-virtual {v3}, Lcom/synology/dsvideo/model/VideoItem$File;->getDuration()Ljava/lang/String;
+    move-result-object v3
+    invoke-static {v3}, Lcom/synology/dsvideo/Utils;->getSecondsFromHMS(Ljava/lang/String;)I
+    move-result v3
+    mul-int/lit16 v3, v3, 0x3e8
+    int-to-long v5, v3
+
+    iget-object v3, p0, Lcom/synology/dsvideo/PlayControlHelper;->mContext:Landroid/content/Context;
+    invoke-static {v3}, Landroid/preference/PreferenceManager;->getDefaultSharedPreferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
+    move-result-object v3
+    invoke-interface {v3}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+    move-result-object v3
+    const-string v0, "pending_ext_file_id"
+    invoke-interface {v3, v0, v4}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+    const-string v0, "pending_ext_duration_ms"
+    invoke-interface {v3, v0, v5, v6}, Landroid/content/SharedPreferences$Editor;->putLong(Ljava/lang/String;J)Landroid/content/SharedPreferences$Editor;
+    invoke-interface {v3}, Landroid/content/SharedPreferences$Editor;->apply()V
+
+    :cond_skip_save_ctx
+
     iget-object v0, p0, Lcom/synology/dsvideo/PlayControlHelper;->mCM:Lcom/synology/dsvideo/net/WebApiConnectionManager;
 
     iget-object v1, p0, Lcom/synology/dsvideo/PlayControlHelper;->mStreamInfoVo:Lcom/synology/dsvideo/model/vo/StreamInfoVo;
@@ -4499,6 +4546,10 @@
 
     .line 1564
     invoke-static {}, Lcom/synology/dsvideo/PinCodeManager;->skipClearPinCodeOnce()V
+
+    # [MOD] 启动保活服务
+    iget-object v3, p0, Lcom/synology/dsvideo/PlayControlHelper;->mContext:Landroid/content/Context;
+    invoke-static {v3}, Lcom/synology/dsvideo/PlaybackKeepAliveService;->start(Landroid/content/Context;)V
 
     const/16 v0, 0x54f
 
@@ -4666,6 +4717,9 @@
 
     :cond_mod_do_launch
     invoke-static {}, Lcom/synology/dsvideo/PinCodeManager;->skipClearPinCodeOnce()V
+    # [MOD] 启动保活服务
+    iget-object v3, p0, Lcom/synology/dsvideo/PlayControlHelper;->mContext:Landroid/content/Context;
+    invoke-static {v3}, Lcom/synology/dsvideo/PlaybackKeepAliveService;->start(Landroid/content/Context;)V
     const/16 v0, 0x54d
     invoke-virtual {p1, v1, v0}, Landroid/support/v4/app/Fragment;->startActivityForResult(Landroid/content/Intent;I)V
     return-void
@@ -4690,6 +4744,10 @@
     .line 1588
     invoke-static {}, Lcom/synology/dsvideo/PinCodeManager;->skipClearPinCodeOnce()V
 
+    # [MOD] 启动保活服务
+    iget-object v3, p0, Lcom/synology/dsvideo/PlayControlHelper;->mContext:Landroid/content/Context;
+    invoke-static {v3}, Lcom/synology/dsvideo/PlaybackKeepAliveService;->start(Landroid/content/Context;)V
+
     .line 1589
     invoke-virtual {p1, v1, v2}, Landroid/support/v4/app/Fragment;->startActivityForResult(Landroid/content/Intent;I)V
 
@@ -4710,6 +4768,10 @@
 
     .line 1595
     invoke-static {}, Lcom/synology/dsvideo/PinCodeManager;->skipClearPinCodeOnce()V
+
+    # [MOD] 启动保活服务
+    iget-object v3, p0, Lcom/synology/dsvideo/PlayControlHelper;->mContext:Landroid/content/Context;
+    invoke-static {v3}, Lcom/synology/dsvideo/PlaybackKeepAliveService;->start(Landroid/content/Context;)V
 
     .line 1596
     invoke-virtual {p1, v1, v2}, Landroid/support/v4/app/Fragment;->startActivityForResult(Landroid/content/Intent;I)V
@@ -4807,6 +4869,9 @@
     goto :goto_1
 
     :cond_6
+    # [MOD] 启动保活服务
+    iget-object v3, p0, Lcom/synology/dsvideo/PlayControlHelper;->mContext:Landroid/content/Context;
+    invoke-static {v3}, Lcom/synology/dsvideo/PlaybackKeepAliveService;->start(Landroid/content/Context;)V
     const/16 v0, 0x54e
 
     .line 1637

@@ -2,7 +2,7 @@
 
 对群晖 DS Video Android TV 客户端的功能增强修改（群晖已停止维护此应用）。
 
-**当前 Mod 版本：v1.1** | 基于原始版本：1.1.8-10085 (ww国际版)
+**当前 Mod 版本：v1.2** | 基于原始版本：1.1.8-10085 (ww国际版)
 
 ## 修改内容
 
@@ -29,9 +29,26 @@
 ### Bugfix 5: 进程死亡后恢复
 - 长时间使用外部播放器时，Android 系统可能因内存压力杀掉 DS Video 后台进程
 - 原版 `PlayControlHelper.getInstance()` 在进程重建后检测到 null 会强制跳转主页
-- 修改为返回 null 让各 Activity 自行恢复；PlaybackOverlayFragment 检测 null 后 finish 回上一页
+- 修改为返回 null 让各 Activity 自行恢复；PlaybackOverlayFragment 检测 null 后设 `mProcessDiedRecovery` 标志返回早退
+- PlaybackOverlayFragment 的 onStart/onResume/onStop 均添加恢复模式守卫：onStart 跳过广播注册、onResume try-catch 保护 super 并跳过 setBindFragment、onStop 跳过 PlayControlHelper 和 mGlue 操作
+- PlaybackOverlayActivity.onActivityResult() 在 Activity 层拦截外部播放器结果：读取进度 → 写入 Common 字段（即时 UI）→ 保存 recovery_position_ms 到 SharedPreferences → finish
+- VideoDetailsFragment$2.onGetVideoInfo() 回调末尾检查 recovery_position_ms，调用 setWatchStatus 同步到 NAS
 - PlaybackOverlayFragment.onDestroy() 添加 null 检查防止连锁 NPE
 - 4 个 Fragment 的 `FragmentHost.showTitleView()` 添加 null 检查防止进程重建时 NPE
+
+### Feature 11: 外部播放器保活
+- 启动外部播放器时创建前台服务 `PlaybackKeepAliveService`，提升进程优先级防止系统杀掉后台进程
+- 外部播放器返回后（onActivityResult）自动停止服务
+- PlaybackOverlayActivity.onDestroy() 作为安全网确保服务停止
+- 低优先级通知，TV 上几乎不可见
+- AndroidManifest 添加 FOREGROUND_SERVICE + FOREGROUND_SERVICE_MEDIA_PLAYBACK 权限
+
+### Feature 12: 进程死亡后进度持久化
+- 启动外部播放器前，将 fileId 和 durationMs 保存到 SharedPreferences
+- 即使进程被杀，外部播放器返回时仍能通过 PlaybackOverlayActivity.onActivityResult() 拦截进度数据
+- 进度即时写入 Common 静态字段（UI 即时更新）
+- VideoDetailsFragment 加载视频信息后从 SharedPreferences 读取 recovery_position_ms，调用 setWatchStatus 同步到 NAS
+- 正常路径（进程未被杀）在 onActivityResult 末尾清除 SharedPreferences 数据
 
 ### Feature 1: 外部播放器选择
 - 设置 → 视频设置 → 外部播放器 → 7 个选项（自动 / MX Player Pro / MX Player Free / VLC / nPlayer / mpv / 系统默认）
@@ -92,16 +109,18 @@
 - `smali/.../ui/SearchActivity.smali` — 双击返回退出搜索页
 - `smali/.../ui/SearchGlobalActivity.smali` — 同上
 - `smali/.../ui/MainActivity.smali` — 双击返回退出主页 + Toast + 侧边栏展开
-- `smali/.../PlayControlHelper.smali` — onActivityResult() 进度修复 + end_by 检测 + openThirdPartyPlayer() 播放器选择 + askResumeWatchStatus() 自动续播 + setWatchStatus() 即时更新 + getInstance() 进程死亡处理
+- `smali/.../PlayControlHelper.smali` — onActivityResult() 进度修复 + end_by 检测 + openThirdPartyPlayer() 播放器选择 + 播放上下文 SP 保存 + 保活服务启停 + askResumeWatchStatus() 自动续播 + setWatchStatus() 即时更新 + getInstance() 进程死亡处理 + onActivityResult() SP 清除
 - `smali/.../GeneralConfig.smali` — 添加 getExternalPlayer()/setExternalPlayer()/getAutoResume()/setAutoResume()/getHomePageSort()/setHomePageSort()/isCrashLogEnabled()/setCrashLogEnabled()，修改 isForceOpenThirdPartyPlayer()，默认值调整
 - `smali/.../Common.smali` — 添加进度即时更新信号静态字段 + 主页排序变更标志
 - `smali/.../App.smali` — onCreate() 初始化 CrashLogger
 - `smali/.../ui/VideoSettingsActivity$VideoSettingFragment.smali` — 外部播放器 + 自动续播 + 崩溃日志 + 主页排序设置入口和 description
 - `smali/.../ui/TabContainerFragment.smali` — setupToolBar() 添加随机推荐按钮 + setupTabs() Tab 顺序调整 + showTitleView null 检查
 - `smali/.../ui/FilterVideoGridFragment.smali` — 添加 mRandomMode 字段，onContentLoaded() shuffle，禁用 loadMore，随机推荐标题居中
-- `smali/.../ui/PlaybackOverlayFragment.smali` — onCreate() PlayControlHelper null 检查 + onDestroy() null 检查
+- `smali/.../ui/PlaybackOverlayFragment.smali` — onCreate() PlayControlHelper null 检查 + mProcessDiedRecovery 标志 + onStart/onResume/onStop 恢复模式守卫 + onDestroy() null 检查
+- `smali/.../ui/PlaybackOverlayActivity.smali` — onActivityResult() 进程死亡恢复拦截 + onDestroy() 保活服务安全网
 - `smali/.../ui/HomePageRowsFragment.smali` — onResume() 排序变更后刷新
 - `smali/.../ui/HomePageRowsFragment$6.smali` — doNetworkAction() 最近观看模式并行排序
+- `smali/.../ui/VideoDetailsFragment$2.smali` — onGetVideoInfo() 末尾进程死亡后 NAS 进度恢复
 - `smali/.../ui/SettingsGirdFragment.smali` — showTitleView null 检查
 - `smali/.../ui/HomePageRowsFragment.smali` — showTitleView null 检查
 - `smali/.../ui/CollectionGirdFragment.smali` — showTitleView null 检查
@@ -119,11 +138,12 @@
 - `smali/.../ui/VideoSettingsActivity$HomePageSortSettingFragment.smali` — 主页排序设置页
 - `smali/.../ui/TabContainerFragment$7.smali` — 随机推荐按钮点击监听器
 - `smali/.../CrashLogger.smali` — 未捕获异常日志持久化
+- `smali/.../PlaybackKeepAliveService.smali` — 前台服务保活（外部播放器播放期间）
 - `smali/.../LibraryWatchTimeHelper.smali` + `$1.smali` + `$2.smali` — 并行获取库最近观看时间 + 排序
 - `res/drawable/icon_btn_shuffle.xml` — shuffle 图标（Material Design）
 
 ### 资源修改
-- `AndroidManifest.xml` — 添加 LAUNCHER category + nPlayer/mpv 包查询
+- `AndroidManifest.xml` — 添加 LAUNCHER category + nPlayer/mpv 包查询 + FOREGROUND_SERVICE 权限 + PlaybackKeepAliveService 声明
 - `res/values/strings.xml` — 添加播放器名称和随机推荐字符串
 - `res/values/ids.xml` — 添加 orb_random ID
 - `res/layout/fragment_tab_container.xml` — 添加第 4 个 SearchOrbView
@@ -133,11 +153,12 @@
 ```
 DSVideoTV-mod/
 ├── AndroidTV-DSvideo.1.1.8-10085.ww.apk  # 原始 APK
-├── DSVideoTV-1.1.8-10085-mod-v1.1.apk    # Mod APK
+├── DSVideoTV-1.1.8-10085-mod-v1.2.apk    # Mod APK
 ├── CLAUDE.md                              # 开发文档
 ├── README.md                              # 用户文档
 ├── helper-src/                            # Java helper 源码
 │   ├── LibraryWatchTimeHelper.java
+│   ├── PlaybackKeepAliveService.java
 │   └── stubs/                             # 编译用 stub 类
 ├── java_src/                              # jadx 反编译参考源码
 │   ├── resources/
@@ -171,13 +192,15 @@ $BUILDTOOLS/zipalign -f -p 4 mod-tmp.apk mod-aligned.apk
 # 3. 签名
 $BUILDTOOLS/apksigner sign --ks ../DSVideo-mod/dsvideo-sign.jks \
   --ks-pass pass:dsvideo123 --key-pass pass:dsvideo123 --ks-key-alias dsvideo \
-  --out DSVideoTV-1.1.8-10085-mod-v1.1.apk mod-aligned.apk
+  --out DSVideoTV-1.1.8-10085-mod-v1.2.apk mod-aligned.apk
 
 # 4. 安装（同签名可覆盖安装）
-adb install -r DSVideoTV-1.1.8-10085-mod-v1.1.apk
+adb install -r DSVideoTV-1.1.8-10085-mod-v1.2.apk
 ```
 
 ## Java Helper 编译流程
+
+### LibraryWatchTimeHelper（使用项目 stubs）
 
 ```bash
 cd helper-src
@@ -191,6 +214,23 @@ d8 --min-api 21 --output dex/ classes/com/synology/dsvideo/LibraryWatchTimeHelpe
 
 # 3. dex → smali
 cd dex && jar cf helper.apk classes.dex && apktool d helper.apk -o helper-smali -f
+# 4. 复制 smali 到 apktool-decompiled/smali/com/synology/dsvideo/
+```
+
+### PlaybackKeepAliveService（使用 Android SDK android.jar）
+
+```bash
+cd helper-src
+# 1. 编译（需要 Android 框架类）
+javac -Xlint:none -encoding UTF-8 -source 8 -target 8 \
+  -cp "$LOCALAPPDATA/Android/Sdk/platforms/android-34/android.jar" \
+  -d classes PlaybackKeepAliveService.java
+
+# 2. dex
+d8.bat --min-api 21 --output dex/ classes/com/synology/dsvideo/PlaybackKeepAliveService.class
+
+# 3. dex → smali
+cd dex && jar cf keepalive.apk classes.dex && apktool d keepalive.apk -o keepalive-smali -f
 # 4. 复制 smali 到 apktool-decompiled/smali/com/synology/dsvideo/
 ```
 
@@ -233,3 +273,12 @@ cd dex && jar cf helper.apk classes.dex && apktool d helper.apk -o helper-smali 
 - **getExternalFilesDir() 不需要权限**：`/sdcard/Android/data/<pkg>/files/` 是 app 专属外部存储，无需 WRITE_EXTERNAL_STORAGE 权限
 - **getFilesDir() 内部存储无法通过 adb 读取**：非 debuggable 的 app 内部存储对 adb shell 不可访问
 - **CrashLogger 要在 App.onCreate() 最早期初始化**：确保所有后续崩溃都能被捕获
+
+### 进程死亡恢复与前台服务
+- **App.instance 是 private 字段**：从其他类（含同包）直接 `sget-object App.instance` 会抛 IllegalAccessError。应使用各类已有的 Context 引用（如 PlayControlHelper.mContext、Fragment.getActivity()）
+- **Fragment 恢复模式生命周期**：进程死亡后 Fragment 返回早退（onCreate 中 return-void），后续生命周期方法（onStart/onResume/onStop）仍会被调用。每个方法都需检查恢复标志，跳过 PlayControlHelper 相关操作
+- **Fragment.onStop() 必须调用 super**：如果跳过 super.onStop()，FragmentManager 会抛 SuperNotCalledException。恢复模式下应先调 super.onStop() 再跳过后续操作
+- **onStart 注册的广播接收器在恢复模式下会崩溃**：广播回调中访问 null 的 mPlayControlHelper。解决方案是恢复模式下不注册广播
+- **Activity.onActivityResult 在 Fragment 之前触发**：进程死亡恢复时在 Activity 层拦截外部播放器结果，不调 super 就不会转发给 Fragment，避免 Fragment 访问 null 字段
+- **前台服务编译需要 android.jar**：PlaybackKeepAliveService 使用 Notification/NotificationChannel 等框架类，不能用项目 stubs 编译，需使用 Android SDK 的 `platforms/android-34/android.jar` 作为 classpath
+- **d8 在 Windows bash 中需要用 d8.bat**：`d8` 可执行文件在 Windows 上只有 `.bat` 版本

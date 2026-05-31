@@ -34,6 +34,9 @@
 # instance fields
 .field private mBroadcastReceiver:Landroid/content/BroadcastReceiver;
 
+# [MOD] 进程死亡恢复标志：让生命周期继续到 onActivityResult
+.field mProcessDiedRecovery:Z
+
 .field private mGlue:Lcom/synology/dsvideo/player/PlaybackControlHelper;
 
 .field private mIsFireTV:Z
@@ -1980,12 +1983,10 @@
 
     move-result-object v1
 
-    # [MOD] 进程死亡后 PlayControlHelper 为 null → finish 回到上一页（VideoDetailsActivity 会自行重建）
+    # [MOD] 进程死亡后 PlayControlHelper 为 null → 设标志位返回早退，让生命周期继续到 onActivityResult
     if-nez v1, :cond_mod_helper_ok
-    invoke-virtual {p0}, Lcom/synology/dsvideo/ui/PlaybackOverlayFragment;->getActivity()Landroid/support/v4/app/FragmentActivity;
-    move-result-object v1
-    if-eqz v1, :cond_mod_helper_ok
-    invoke-virtual {v1}, Landroid/support/v4/app/FragmentActivity;->finish()V
+    const/4 v1, 0x1
+    iput-boolean v1, p0, Lcom/synology/dsvideo/ui/PlaybackOverlayFragment;->mProcessDiedRecovery:Z
     return-void
     :cond_mod_helper_ok
     # 重新获取确保类型正确（避免合并点 VerifyError）
@@ -2338,6 +2339,20 @@
 .method public onResume()V
     .locals 1
 
+    # [MOD] 进程死亡恢复模式：try-catch 保护 super，跳过 PlayControlHelper 操作
+    iget-boolean v0, p0, Lcom/synology/dsvideo/ui/PlaybackOverlayFragment;->mProcessDiedRecovery:Z
+    if-eqz v0, :cond_normal_resume
+
+    :try_start_recovery
+    invoke-super {p0}, Lcom/synology/dsvideo/leanback/app/CustomPlaybackOverlayFragment;->onResume()V
+    :try_end_recovery
+    .catch Ljava/lang/Exception; {:try_start_recovery .. :try_end_recovery} :catch_recovery
+    goto :goto_recovery_done
+    :catch_recovery
+    :goto_recovery_done
+    return-void
+
+    :cond_normal_resume
     .line 282
     invoke-super {p0}, Lcom/synology/dsvideo/leanback/app/CustomPlaybackOverlayFragment;->onResume()V
 
@@ -2354,6 +2369,10 @@
 
     .line 270
     invoke-super {p0}, Lcom/synology/dsvideo/leanback/app/CustomPlaybackOverlayFragment;->onStart()V
+
+    # [MOD] 恢复模式：跳过广播注册，避免回调访问 null 的 mPlayControlHelper
+    iget-boolean v0, p0, Lcom/synology/dsvideo/ui/PlaybackOverlayFragment;->mProcessDiedRecovery:Z
+    if-nez v0, :cond_skip_start
 
     .line 271
     new-instance v0, Landroid/content/IntentFilter;
@@ -2394,6 +2413,7 @@
     .line 277
     invoke-virtual {v1, v2, v0}, Landroid/support/v4/content/LocalBroadcastManager;->registerReceiver(Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;)V
 
+    :cond_skip_start
     return-void
 .end method
 
@@ -2486,6 +2506,10 @@
     .line 292
     invoke-super {p0}, Lcom/synology/dsvideo/leanback/app/CustomPlaybackOverlayFragment;->onStop()V
 
+    # [MOD] 进程死亡恢复模式：跳过 PlayControlHelper 和 mGlue 操作
+    iget-boolean v0, p0, Lcom/synology/dsvideo/ui/PlaybackOverlayFragment;->mProcessDiedRecovery:Z
+    if-nez v0, :cond_skip_stop
+
     .line 293
     iget-boolean v0, p0, Lcom/synology/dsvideo/ui/PlaybackOverlayFragment;->mIsUsingExoPlayer:Z
 
@@ -2529,6 +2553,7 @@
     invoke-virtual {v0}, Lcom/synology/dsvideo/player/PlaybackControlHelper;->onPlayPauseClick()V
 
     :cond_1
+    :cond_skip_stop
     return-void
 .end method
 
