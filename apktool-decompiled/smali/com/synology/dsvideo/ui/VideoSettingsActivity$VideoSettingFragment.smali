@@ -52,6 +52,23 @@
     .end annotation
 
     .line 109
+    # [MOD] 主页排序放在设置最上面 (id=10)
+    new-instance v0, Landroid/support/v17/leanback/widget/GuidedAction$Builder;
+    invoke-virtual {p0}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$VideoSettingFragment;->getActivity()Landroid/support/v4/app/FragmentActivity;
+    move-result-object v1
+    invoke-direct {v0, v1}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;-><init>(Landroid/content/Context;)V
+    const-wide/16 v1, 0xa
+    invoke-virtual {v0, v1, v2}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->id(J)Landroid/support/v17/leanback/widget/GuidedAction$BuilderBase;
+    move-result-object v0
+    check-cast v0, Landroid/support/v17/leanback/widget/GuidedAction$Builder;
+    const-string v1, "\u4e3b\u9875\u6392\u5e8f"
+    invoke-virtual {v0, v1}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->title(Ljava/lang/CharSequence;)Landroid/support/v17/leanback/widget/GuidedAction$BuilderBase;
+    move-result-object v0
+    check-cast v0, Landroid/support/v17/leanback/widget/GuidedAction$Builder;
+    invoke-virtual {v0}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->build()Landroid/support/v17/leanback/widget/GuidedAction;
+    move-result-object v0
+    invoke-interface {p1, v0}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+
     invoke-static {}, Lcom/synology/dsvideo/GeneralConfig;->supportTranscode()Z
 
     move-result v0
@@ -347,6 +364,23 @@
     move-result-object v0
     invoke-interface {p1, v0}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
+    # [MOD] 添加崩溃日志开关 (id=8)
+    new-instance v0, Landroid/support/v17/leanback/widget/GuidedAction$Builder;
+    invoke-virtual {p0}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$VideoSettingFragment;->getActivity()Landroid/support/v4/app/FragmentActivity;
+    move-result-object v1
+    invoke-direct {v0, v1}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;-><init>(Landroid/content/Context;)V
+    const-wide/16 v1, 0x8
+    invoke-virtual {v0, v1, v2}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->id(J)Landroid/support/v17/leanback/widget/GuidedAction$BuilderBase;
+    move-result-object v0
+    check-cast v0, Landroid/support/v17/leanback/widget/GuidedAction$Builder;
+    const-string v1, "\u5d29\u6e83\u65e5\u5fd7"
+    invoke-virtual {v0, v1}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->title(Ljava/lang/CharSequence;)Landroid/support/v17/leanback/widget/GuidedAction$BuilderBase;
+    move-result-object v0
+    check-cast v0, Landroid/support/v17/leanback/widget/GuidedAction$Builder;
+    invoke-virtual {v0}, Landroid/support/v17/leanback/widget/GuidedAction$Builder;->build()Landroid/support/v17/leanback/widget/GuidedAction;
+    move-result-object v0
+    invoke-interface {p1, v0}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+
     return-void
 .end method
 
@@ -391,6 +425,29 @@
     const v6, 0x7f100025
 
     const v7, 0x7f100101
+
+    # [MOD] id=10 主页排序 description
+    const/16 v4, 0xa
+    if-ne v3, v4, :cond_mod_uv_not_10
+    invoke-static {}, Lcom/synology/dsvideo/GeneralConfig;->getHomePageSort()Ljava/lang/String;
+    move-result-object v4
+    const-string v2, "recently_watched"
+    invoke-virtual {v4, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v4
+    if-eqz v4, :cond_mod_uv_added
+    const-string v2, "\u6700\u8fd1\u89c2\u770b"
+    goto :goto_mod_uv_sort_set
+    :cond_mod_uv_added
+    const-string v2, "\u6700\u8fd1\u6dfb\u52a0"
+    :goto_mod_uv_sort_set
+    invoke-virtual {v1, v2}, Landroid/support/v17/leanback/widget/GuidedAction;->setDescription(Ljava/lang/CharSequence;)V
+    # 重置寄存器类型避免合并点冲突
+    const-string v2, "pass_through_auto"
+    const-string v4, "pass_through_disable"
+    goto/16 :goto_0
+    :cond_mod_uv_not_10
+    # 重置 v4 为原始类型（被上面 const/16 0xa 污染为 int）
+    const-string v4, "pass_through_disable"
 
     packed-switch v3, :pswitch_data_0
 
@@ -668,6 +725,7 @@
         :pswitch_1
         :pswitch_0
         :pswitch_7
+        :pswitch_8
     .end packed-switch
 
     # [MOD] id=7: Auto Resume description
@@ -682,6 +740,21 @@
     invoke-virtual {p0, v7}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$VideoSettingFragment;->getString(I)Ljava/lang/String;
     move-result-object v2
     :goto_ar_set
+    invoke-virtual {v1, v2}, Landroid/support/v17/leanback/widget/GuidedAction;->setDescription(Ljava/lang/CharSequence;)V
+    goto/16 :goto_0
+
+    # [MOD] id=8: 崩溃日志 description
+    :pswitch_8
+    invoke-static {}, Lcom/synology/dsvideo/GeneralConfig;->isCrashLogEnabled()Z
+    move-result v2
+    if-eqz v2, :cond_cl_off
+    invoke-virtual {p0, v5}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$VideoSettingFragment;->getString(I)Ljava/lang/String;
+    move-result-object v2
+    goto :goto_cl_set
+    :cond_cl_off
+    invoke-virtual {p0, v7}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$VideoSettingFragment;->getString(I)Ljava/lang/String;
+    move-result-object v2
+    :goto_cl_set
     invoke-virtual {v1, v2}, Landroid/support/v17/leanback/widget/GuidedAction;->setDescription(Ljava/lang/CharSequence;)V
     goto/16 :goto_0
 
@@ -753,6 +826,15 @@
     move-result-wide v1
 
     long-to-int p1, v1
+
+    # [MOD] id=10 不在 packed-switch 连续范围内，先单独检查
+    const/16 v1, 0xa
+    if-ne p1, v1, :cond_mod_not_10
+    new-instance p1, Lcom/synology/dsvideo/ui/VideoSettingsActivity$HomePageSortSettingFragment;
+    invoke-direct {p1}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$HomePageSortSettingFragment;-><init>()V
+    invoke-static {v0, p1}, Landroid/support/v17/leanback/app/GuidedStepSupportFragment;->add(Landroid/support/v4/app/FragmentManager;Landroid/support/v17/leanback/app/GuidedStepSupportFragment;)I
+    goto :goto_0
+    :cond_mod_not_10
 
     packed-switch p1, :pswitch_data_0
 
@@ -834,6 +916,14 @@
     invoke-direct {p1}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$AutoResumeSettingFragment;-><init>()V
     invoke-static {v0, p1}, Landroid/support/v17/leanback/app/GuidedStepSupportFragment;->add(Landroid/support/v4/app/FragmentManager;Landroid/support/v17/leanback/app/GuidedStepSupportFragment;)I
 
+    goto :goto_0
+
+    # [MOD] id=8: 崩溃日志 — 打开子设置页
+    :pswitch_8
+    new-instance p1, Lcom/synology/dsvideo/ui/VideoSettingsActivity$CrashLogSettingFragment;
+    invoke-direct {p1}, Lcom/synology/dsvideo/ui/VideoSettingsActivity$CrashLogSettingFragment;-><init>()V
+    invoke-static {v0, p1}, Landroid/support/v17/leanback/app/GuidedStepSupportFragment;->add(Landroid/support/v4/app/FragmentManager;Landroid/support/v17/leanback/app/GuidedStepSupportFragment;)I
+
     :goto_0
     return-void
 
@@ -847,6 +937,7 @@
         :pswitch_1
         :pswitch_0
         :pswitch_7
+        :pswitch_8
     .end packed-switch
 .end method
 

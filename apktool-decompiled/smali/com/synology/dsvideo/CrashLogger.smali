@@ -6,25 +6,38 @@
 .implements Ljava/lang/Thread$UncaughtExceptionHandler;
 
 # [MOD] 未捕获异常日志持久化
-# 写入 /sdcard/Android/data/com.synology.dsvideo/files/crash_log.txt
+# 写入 app 外部存储 /sdcard/Android/data/com.synology.dsvideo/files/crash_log.txt
 
 # instance fields
 .field private mDefaultHandler:Ljava/lang/Thread$UncaughtExceptionHandler;
-.field private mContext:Landroid/content/Context;
+.field private mLogFile:Ljava/io/File;
 
 # direct methods
 .method public constructor <init>(Landroid/content/Context;)V
-    .locals 1
+    .locals 2
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
-
-    iput-object p1, p0, Lcom/synology/dsvideo/CrashLogger;->mContext:Landroid/content/Context;
 
     # 保存原始 handler
     invoke-static {}, Ljava/lang/Thread;->getDefaultUncaughtExceptionHandler()Ljava/lang/Thread$UncaughtExceptionHandler;
     move-result-object v0
     iput-object v0, p0, Lcom/synology/dsvideo/CrashLogger;->mDefaultHandler:Ljava/lang/Thread$UncaughtExceptionHandler;
 
+    # 预先创建日志文件路径
+    const/4 v0, 0x0
+    invoke-virtual {p1, v0}, Landroid/content/Context;->getExternalFilesDir(Ljava/lang/String;)Ljava/io/File;
+    move-result-object v0
+    if-eqz v0, :cond_skip
+
+    # 确保目录存在
+    invoke-virtual {v0}, Ljava/io/File;->mkdirs()Z
+
+    new-instance v1, Ljava/io/File;
+    const-string p1, "crash_log.txt"
+    invoke-direct {v1, v0, p1}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+    iput-object v1, p0, Lcom/synology/dsvideo/CrashLogger;->mLogFile:Ljava/io/File;
+
+    :cond_skip
     # 设置自己为默认 handler
     invoke-static {p0}, Ljava/lang/Thread;->setDefaultUncaughtExceptionHandler(Ljava/lang/Thread$UncaughtExceptionHandler;)V
 
@@ -33,43 +46,37 @@
 
 # virtual methods
 .method public uncaughtException(Ljava/lang/Thread;Ljava/lang/Throwable;)V
-    .locals 5
+    .locals 4
 
     # 写入日志文件
     :try_start_0
-    # 获取 app 外部文件目录
-    iget-object v0, p0, Lcom/synology/dsvideo/CrashLogger;->mContext:Landroid/content/Context;
-    const/4 v1, 0x0
-    invoke-virtual {v0, v1}, Landroid/content/Context;->getExternalFilesDir(Ljava/lang/String;)Ljava/io/File;
-    move-result-object v0
+    iget-object v0, p0, Lcom/synology/dsvideo/CrashLogger;->mLogFile:Ljava/io/File;
     if-eqz v0, :cond_skip_write
 
-    # 确保目录存在
-    invoke-virtual {v0}, Ljava/io/File;->mkdirs()Z
+    # 检查日志开关
+    invoke-static {}, Lcom/synology/dsvideo/GeneralConfig;->isCrashLogEnabled()Z
+    move-result v1
+    if-eqz v1, :cond_skip_write
 
-    # 构建文件路径
-    new-instance v1, Ljava/io/File;
-    const-string v2, "crash_log.txt"
-    invoke-direct {v1, v0, v2}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
-
-    # 打开 FileWriter (append=true)
-    new-instance v0, Ljava/io/FileWriter;
+    # FileWriter(File file, boolean append)
+    new-instance v1, Ljava/io/FileWriter;
     const/4 v2, 0x1
-    invoke-direct {v0, v1, v2}, Ljava/io/FileWriter;-><init>(Ljava/io/File;Z)V
+    invoke-direct {v1, v0, v2}, Ljava/io/FileWriter;-><init>(Ljava/io/File;Z)V
 
-    new-instance v1, Ljava/io/PrintWriter;
-    invoke-direct {v1, v0}, Ljava/io/PrintWriter;-><init>(Ljava/io/Writer;)V
+    # PrintWriter(Writer out)
+    new-instance v0, Ljava/io/PrintWriter;
+    invoke-direct {v0, v1}, Ljava/io/PrintWriter;-><init>(Ljava/io/Writer;)V
 
-    # 写时间戳分隔线
+    # 写分隔线
     const-string v2, "\n====== CRASH ======"
-    invoke-virtual {v1, v2}, Ljava/io/PrintWriter;->println(Ljava/lang/String;)V
+    invoke-virtual {v0, v2}, Ljava/io/PrintWriter;->println(Ljava/lang/String;)V
 
     # 写时间
     new-instance v2, Ljava/util/Date;
     invoke-direct {v2}, Ljava/util/Date;-><init>()V
     invoke-virtual {v2}, Ljava/util/Date;->toString()Ljava/lang/String;
     move-result-object v2
-    invoke-virtual {v1, v2}, Ljava/io/PrintWriter;->println(Ljava/lang/String;)V
+    invoke-virtual {v0, v2}, Ljava/io/PrintWriter;->println(Ljava/lang/String;)V
 
     # 写线程名
     new-instance v2, Ljava/lang/StringBuilder;
@@ -81,15 +88,15 @@
     invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
     invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
     move-result-object v2
-    invoke-virtual {v1, v2}, Ljava/io/PrintWriter;->println(Ljava/lang/String;)V
+    invoke-virtual {v0, v2}, Ljava/io/PrintWriter;->println(Ljava/lang/String;)V
 
     # 写异常堆栈
-    invoke-virtual {p2, v1}, Ljava/lang/Throwable;->printStackTrace(Ljava/io/PrintWriter;)V
+    invoke-virtual {p2, v0}, Ljava/lang/Throwable;->printStackTrace(Ljava/io/PrintWriter;)V
 
     # 关闭
-    invoke-virtual {v1}, Ljava/io/PrintWriter;->flush()V
-    invoke-virtual {v1}, Ljava/io/PrintWriter;->close()V
-    invoke-virtual {v0}, Ljava/io/FileWriter;->close()V
+    invoke-virtual {v0}, Ljava/io/PrintWriter;->flush()V
+    invoke-virtual {v0}, Ljava/io/PrintWriter;->close()V
+    invoke-virtual {v1}, Ljava/io/FileWriter;->close()V
     :try_end_0
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
 
@@ -97,7 +104,6 @@
 
     :catch_0
     move-exception v0
-    # 日志写入失败，忽略（不能再抛异常）
 
     :cond_skip_write
     # 调用原始 handler

@@ -368,6 +368,75 @@
     return-void
 .end method
 
+# [MOD] 主页排序偏好
+.method public static getHomePageSort()Ljava/lang/String;
+    .locals 3
+
+    invoke-static {}, Lcom/synology/dsvideo/App;->getContext()Landroid/content/Context;
+    move-result-object v0
+    const-string v1, "general_pref"
+    const/4 v2, 0x0
+    invoke-virtual {v0, v1, v2}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+    move-result-object v0
+    const-string v1, "home_page_sort"
+    const-string v2, "recently_added"
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v0
+    return-object v0
+.end method
+
+.method public static setHomePageSort(Ljava/lang/String;)V
+    .locals 3
+
+    invoke-static {}, Lcom/synology/dsvideo/App;->getContext()Landroid/content/Context;
+    move-result-object v0
+    const-string v1, "general_pref"
+    const/4 v2, 0x0
+    invoke-virtual {v0, v1, v2}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+    move-result-object v0
+    invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+    move-result-object v0
+    const-string v1, "home_page_sort"
+    invoke-interface {v0, v1, p0}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+    move-result-object v0
+    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
+    return-void
+.end method
+
+# [MOD] 崩溃日志开关
+.method public static isCrashLogEnabled()Z
+    .locals 3
+
+    invoke-static {}, Lcom/synology/dsvideo/App;->getContext()Landroid/content/Context;
+    move-result-object v0
+    const-string v1, "general_pref"
+    const/4 v2, 0x0
+    invoke-virtual {v0, v1, v2}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+    move-result-object v0
+    const-string v1, "crash_log_enabled"
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
+    move-result v0
+    return v0
+.end method
+
+.method public static setCrashLogEnabled(Z)V
+    .locals 3
+
+    invoke-static {}, Lcom/synology/dsvideo/App;->getContext()Landroid/content/Context;
+    move-result-object v0
+    const-string v1, "general_pref"
+    const/4 v2, 0x0
+    invoke-virtual {v0, v1, v2}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+    move-result-object v0
+    invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+    move-result-object v0
+    const-string v1, "crash_log_enabled"
+    invoke-interface {v0, v1, p0}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
+    move-result-object v0
+    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
+    return-void
+.end method
+
 .method public static isManager()Z
     .locals 3
 

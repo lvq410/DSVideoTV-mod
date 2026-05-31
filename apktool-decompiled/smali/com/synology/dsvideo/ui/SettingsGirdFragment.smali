@@ -181,11 +181,15 @@
 
     move-result-object p1
 
+    # [MOD] null 检查防止进程重建时 FragmentHost 为 null
+    if-eqz p1, :cond_mod_skip_title
     invoke-virtual {p1}, Landroid/support/v17/leanback/app/BrowseSupportFragment$MainFragmentAdapter;->getFragmentHost()Landroid/support/v17/leanback/app/BrowseSupportFragment$FragmentHost;
 
     move-result-object p1
 
+    if-eqz p1, :cond_mod_skip_title
     invoke-interface {p1, v2}, Landroid/support/v17/leanback/app/BrowseSupportFragment$FragmentHost;->showTitleView(Z)V
+    :cond_mod_skip_title
 
     .line 43
     iget-object p1, p0, Lcom/synology/dsvideo/ui/SettingsGirdFragment;->mSettingAdapter:Landroid/support/v17/leanback/widget/ArrayObjectAdapter;

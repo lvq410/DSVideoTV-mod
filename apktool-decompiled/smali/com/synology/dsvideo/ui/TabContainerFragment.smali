@@ -1024,13 +1024,17 @@
 
     move-result-object p1
 
+    # [MOD] null 检查
+    if-eqz p1, :cond_mod_skip_title
     invoke-virtual {p1}, Landroid/support/v17/leanback/app/BrowseSupportFragment$MainFragmentAdapter;->getFragmentHost()Landroid/support/v17/leanback/app/BrowseSupportFragment$FragmentHost;
 
     move-result-object p1
 
+    if-eqz p1, :cond_mod_skip_title
     const/4 p2, 0x0
 
     invoke-interface {p1, p2}, Landroid/support/v17/leanback/app/BrowseSupportFragment$FragmentHost;->showTitleView(Z)V
+    :cond_mod_skip_title
 
     .line 130
     invoke-direct {p0}, Lcom/synology/dsvideo/ui/TabContainerFragment;->setupTitleView()V

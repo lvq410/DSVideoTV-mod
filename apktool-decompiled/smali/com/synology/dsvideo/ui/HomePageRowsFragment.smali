@@ -1019,13 +1019,20 @@
 
     move-result-object p1
 
+    # [MOD] null 检查
+    if-eqz p1, :cond_mod_skip_title
     invoke-virtual {p1}, Landroid/support/v17/leanback/app/BrowseSupportFragment$MainFragmentAdapter;->getFragmentHost()Landroid/support/v17/leanback/app/BrowseSupportFragment$FragmentHost;
 
     move-result-object p1
 
+    if-eqz p1, :cond_mod_skip_title
     const/4 v0, 0x0
 
     invoke-interface {p1, v0}, Landroid/support/v17/leanback/app/BrowseSupportFragment$FragmentHost;->showTitleView(Z)V
+    goto :cond_mod_title_done
+    :cond_mod_skip_title
+    const/4 v0, 0x0
+    :cond_mod_title_done
 
     .line 82
     invoke-direct {p0, v0}, Lcom/synology/dsvideo/ui/HomePageRowsFragment;->refresh(Z)V
@@ -1111,6 +1118,15 @@
 
     .line 101
     invoke-super {p0}, Lcom/synology/dsvideo/leanback/app/CustomRowsFragment;->onResume()V
+
+    # [MOD] 排序设置变更后刷新主页
+    sget-boolean v0, Lcom/synology/dsvideo/Common;->sHomePageSortChanged:Z
+    if-eqz v0, :cond_mod_no_sort_change
+    const/4 v0, 0x0
+    sput-boolean v0, Lcom/synology/dsvideo/Common;->sHomePageSortChanged:Z
+    const/4 v0, 0x1
+    invoke-direct {p0, v0}, Lcom/synology/dsvideo/ui/HomePageRowsFragment;->refresh(Z)V
+    :cond_mod_no_sort_change
 
     .line 102
     iget-object v0, p0, Lcom/synology/dsvideo/ui/HomePageRowsFragment;->mBackgroundURI:Ljava/lang/String;

@@ -2125,15 +2125,18 @@
     .line 304
     invoke-super {p0}, Lcom/synology/dsvideo/leanback/app/CustomPlaybackOverlayFragment;->onDestroy()V
 
+    # [MOD] null 检查防止进程死亡恢复时 NPE
     .line 305
     iget-object v0, p0, Lcom/synology/dsvideo/ui/PlaybackOverlayFragment;->mPlayControlHelper:Lcom/synology/dsvideo/PlayControlHelper;
+    if-eqz v0, :cond_mod_skip_cleanup
 
     invoke-virtual {v0}, Lcom/synology/dsvideo/PlayControlHelper;->closeStream()V
 
     .line 307
     iget-object v0, p0, Lcom/synology/dsvideo/ui/PlaybackOverlayFragment;->mSession:Landroid/media/session/MediaSession;
-
+    if-eqz v0, :cond_mod_skip_session
     invoke-virtual {v0}, Landroid/media/session/MediaSession;->release()V
+    :cond_mod_skip_session
 
     .line 308
     invoke-direct {p0}, Lcom/synology/dsvideo/ui/PlaybackOverlayFragment;->releasePlayer()V
@@ -2143,9 +2146,10 @@
 
     .line 310
     iget-object v0, p0, Lcom/synology/dsvideo/ui/PlaybackOverlayFragment;->mNextVideoView:Lcom/synology/dsvideo/ui/widget/NextVideoView;
-
+    if-eqz v0, :cond_mod_skip_cleanup
     invoke-virtual {v0}, Lcom/synology/dsvideo/ui/widget/NextVideoView;->hide()V
 
+    :cond_mod_skip_cleanup
     return-void
 .end method
 

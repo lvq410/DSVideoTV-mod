@@ -4490,7 +4490,9 @@
         }
     .end annotation
 
-    const-string v0, "recently_added"
+    # [MOD] 根据主页排序设置选择 category
+    invoke-static {}, Lcom/synology/dsvideo/GeneralConfig;->getHomePageSort()Ljava/lang/String;
+    move-result-object v0
 
     .line 600
     invoke-virtual {p0, p1, v0, p2, p3}, Lcom/synology/dsvideo/net/WebApiConnectionManager;->getVideoList(Lcom/synology/dsvideo/model/vo/Library;Ljava/lang/String;II)Lcom/synology/dsvideo/model/VideoItems;

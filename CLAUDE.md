@@ -2,7 +2,7 @@
 
 对群晖 DS Video Android TV 客户端的功能增强修改（群晖已停止维护此应用）。
 
-**当前 Mod 版本：v1.0** | 基于原始版本：1.1.8-10085 (ww国际版)
+**当前 Mod 版本：v1.1** | 基于原始版本：1.1.8-10085 (ww国际版)
 
 ## 修改内容
 
@@ -24,6 +24,14 @@
 ### Bugfix 4: 主页误退出
 - 主页按一次返回键就直接退出应用
 - 修改为双击返回退出，第一次按显示 Toast "再按一次退出"
+- 侧边栏收起时按返回键先展开侧边栏，而非触发退出
+
+### Bugfix 5: 进程死亡后恢复
+- 长时间使用外部播放器时，Android 系统可能因内存压力杀掉 DS Video 后台进程
+- 原版 `PlayControlHelper.getInstance()` 在进程重建后检测到 null 会强制跳转主页
+- 修改为返回 null 让各 Activity 自行恢复；PlaybackOverlayFragment 检测 null 后 finish 回上一页
+- PlaybackOverlayFragment.onDestroy() 添加 null 检查防止连锁 NPE
+- 4 个 Fragment 的 `FragmentHost.showTitleView()` 添加 null 检查防止进程重建时 NPE
 
 ### Feature 1: 外部播放器选择
 - 设置 → 视频设置 → 外部播放器 → 7 个选项（自动 / MX Player Pro / MX Player Free / VLC / nPlayer / mpv / 系统默认）
@@ -64,20 +72,42 @@
 - Tab 顺序从「刚添加 → 最近观看 → ...」改为「**最近观看** → 刚添加 → ...」
 - 适用于 movie/tvshow/home_video 类型的视频库
 
+### Feature 9: 主页排序
+- 设置 → 视频设置 → 主页排序 → 最近添加（默认） / 最近观看
+- 最近观看模式：每行视频按 `sort_by=watched` 排序，库行按各库最近观看时间排序
+- 库行排序通过 `LibraryWatchTimeHelper` 并行查询每个库的最近观看时间
+- movie/home_video：直接取 `last_watched` 字段
+- tvshow：取 `sort_by=watched` 排第一的剧 → 查其所有集 → 取 max `last_watched`（因 TVShow 合集级别不跟踪观看时间）
+- 切换设置后回到主页自动刷新
+
+### Feature 10: 崩溃日志
+- 设置 → 视频设置 → 崩溃日志 → ON/OFF 开关 + 崩溃模拟 + 清理日志（显示文件大小）
+- 日志写入 `/sdcard/Android/data/com.synology.dsvideo/files/crash_log.txt`（app 专属外部存储，不需要权限）
+- 通过 `adb shell cat` 可读取
+- CrashLogger 实现 `Thread.UncaughtExceptionHandler`，在 App.onCreate() 中初始化
+
 ## 修改的文件（相对于 apktool-decompiled/）
 
 ### Smali 修改
 - `smali/.../ui/SearchActivity.smali` — 双击返回退出搜索页
 - `smali/.../ui/SearchGlobalActivity.smali` — 同上
-- `smali/.../ui/MainActivity.smali` — 双击返回退出主页 + Toast
-- `smali/.../PlayControlHelper.smali` — onActivityResult() 进度修复 + end_by 检测 + openThirdPartyPlayer() 播放器选择 + askResumeWatchStatus() 自动续播 + setWatchStatus() 即时更新
-- `smali/.../GeneralConfig.smali` — 添加 getExternalPlayer()/setExternalPlayer()/getAutoResume()/setAutoResume()，修改 isForceOpenThirdPartyPlayer()，默认值调整
-- `smali/.../Common.smali` — 添加进度即时更新信号静态字段
-- `smali/.../ui/VideoSettingsActivity$VideoSettingFragment.smali` — 外部播放器 + 自动续播设置入口和 description
-- `smali/.../ui/TabContainerFragment.smali` — setupToolBar() 添加随机推荐按钮 + setupTabs() Tab 顺序调整
+- `smali/.../ui/MainActivity.smali` — 双击返回退出主页 + Toast + 侧边栏展开
+- `smali/.../PlayControlHelper.smali` — onActivityResult() 进度修复 + end_by 检测 + openThirdPartyPlayer() 播放器选择 + askResumeWatchStatus() 自动续播 + setWatchStatus() 即时更新 + getInstance() 进程死亡处理
+- `smali/.../GeneralConfig.smali` — 添加 getExternalPlayer()/setExternalPlayer()/getAutoResume()/setAutoResume()/getHomePageSort()/setHomePageSort()/isCrashLogEnabled()/setCrashLogEnabled()，修改 isForceOpenThirdPartyPlayer()，默认值调整
+- `smali/.../Common.smali` — 添加进度即时更新信号静态字段 + 主页排序变更标志
+- `smali/.../App.smali` — onCreate() 初始化 CrashLogger
+- `smali/.../ui/VideoSettingsActivity$VideoSettingFragment.smali` — 外部播放器 + 自动续播 + 崩溃日志 + 主页排序设置入口和 description
+- `smali/.../ui/TabContainerFragment.smali` — setupToolBar() 添加随机推荐按钮 + setupTabs() Tab 顺序调整 + showTitleView null 检查
 - `smali/.../ui/FilterVideoGridFragment.smali` — 添加 mRandomMode 字段，onContentLoaded() shuffle，禁用 loadMore，随机推荐标题居中
+- `smali/.../ui/PlaybackOverlayFragment.smali` — onCreate() PlayControlHelper null 检查 + onDestroy() null 检查
+- `smali/.../ui/HomePageRowsFragment.smali` — onResume() 排序变更后刷新
+- `smali/.../ui/HomePageRowsFragment$6.smali` — doNetworkAction() 最近观看模式并行排序
+- `smali/.../ui/SettingsGirdFragment.smali` — showTitleView null 检查
+- `smali/.../ui/HomePageRowsFragment.smali` — showTitleView null 检查
+- `smali/.../ui/CollectionGirdFragment.smali` — showTitleView null 检查
 - `smali/.../leanback/app/CustomVerticalGridFragment.smali` — onResume() 进度即时更新
 - `smali/.../model/vo/VideoV2Vo$Additional.smali` — getWatchRatio() 客户端自算
+- `smali/.../net/WebApiConnectionManager.smali` — getHomePageVideos() 根据主页排序设置切换 category
 - `smali/.../presenter/VideoCardPresenter.smali` — watchRatio == 1.0 显示满宽进度条
 - `smali/.../presenter/VideoDetailsLogoPresenter.smali` — 同上
 - `smali/.../presenter/FolderCardPresenter.smali` — 同上
@@ -85,7 +115,11 @@
 ### 新增文件
 - `smali/.../ui/VideoSettingsActivity$ExternalPlayerSettingFragment.smali` — 播放器选择设置页
 - `smali/.../ui/VideoSettingsActivity$AutoResumeSettingFragment.smali` — 自动续播设置页
+- `smali/.../ui/VideoSettingsActivity$CrashLogSettingFragment.smali` — 崩溃日志设置页（ON/OFF + 崩溃模拟 + 清理日志）
+- `smali/.../ui/VideoSettingsActivity$HomePageSortSettingFragment.smali` — 主页排序设置页
 - `smali/.../ui/TabContainerFragment$7.smali` — 随机推荐按钮点击监听器
+- `smali/.../CrashLogger.smali` — 未捕获异常日志持久化
+- `smali/.../LibraryWatchTimeHelper.smali` + `$1.smali` + `$2.smali` — 并行获取库最近观看时间 + 排序
 - `res/drawable/icon_btn_shuffle.xml` — shuffle 图标（Material Design）
 
 ### 资源修改
@@ -99,9 +133,12 @@
 ```
 DSVideoTV-mod/
 ├── AndroidTV-DSvideo.1.1.8-10085.ww.apk  # 原始 APK
-├── DSVideoTV-1.1.8-10085-mod-v1.0.apk    # Mod APK
+├── DSVideoTV-1.1.8-10085-mod-v1.1.apk    # Mod APK
 ├── CLAUDE.md                              # 开发文档
 ├── README.md                              # 用户文档
+├── helper-src/                            # Java helper 源码
+│   ├── LibraryWatchTimeHelper.java
+│   └── stubs/                             # 编译用 stub 类
 ├── java_src/                              # jadx 反编译参考源码
 │   ├── resources/
 │   └── sources/
@@ -134,10 +171,27 @@ $BUILDTOOLS/zipalign -f -p 4 mod-tmp.apk mod-aligned.apk
 # 3. 签名
 $BUILDTOOLS/apksigner sign --ks ../DSVideo-mod/dsvideo-sign.jks \
   --ks-pass pass:dsvideo123 --key-pass pass:dsvideo123 --ks-key-alias dsvideo \
-  --out DSVideoTV-1.1.8-10085-mod-v1.0.apk mod-aligned.apk
+  --out DSVideoTV-1.1.8-10085-mod-v1.1.apk mod-aligned.apk
 
 # 4. 安装（同签名可覆盖安装）
-adb install -r DSVideoTV-1.1.8-10085-mod-v1.0.apk
+adb install -r DSVideoTV-1.1.8-10085-mod-v1.1.apk
+```
+
+## Java Helper 编译流程
+
+```bash
+cd helper-src
+# 1. 编译
+javac -Xlint:none -encoding UTF-8 -source 8 -target 8 -cp stubs -d classes LibraryWatchTimeHelper.java
+
+# 2. dex（只选 helper 类，不含 stubs）
+d8 --min-api 21 --output dex/ classes/com/synology/dsvideo/LibraryWatchTimeHelper.class \
+  classes/com/synology/dsvideo/LibraryWatchTimeHelper\$1.class \
+  classes/com/synology/dsvideo/LibraryWatchTimeHelper\$2.class
+
+# 3. dex → smali
+cd dex && jar cf helper.apk classes.dex && apktool d helper.apk -o helper-smali -f
+# 4. 复制 smali 到 apktool-decompiled/smali/com/synology/dsvideo/
 ```
 
 ## 踩坑经验
@@ -149,8 +203,11 @@ adb install -r DSVideoTV-1.1.8-10085-mod-v1.0.apk
 ### Smali 修改
 - **VerifyError 寄存器越界**：`.locals 3` 时使用 `const-wide/16 v2, 0x3e8` 会占据 v2+v3，但 v3 不存在。改用 int 运算（`mul-int`）后再 `int-to-long` 避免 wide 寄存器
 - **VerifyError 合并点类型冲突**：auto-resume 分支中 v0:v1 变为 long，goto 到 `:goto_0` 后与 dialog 路径的 object 类型冲突。在 goto 前用 `const/4 v0, 0x0` + `const/4 v1, 0x0` 重置类型
+- **VerifyError if 分支两侧类型不一致**：`if-ne v3, v4` 的 true/false 两条路径到达同一合并点时，所有寄存器类型必须一致。false 分支如果改了 v4 的类型（如从 int 变为 string），true 分支的 v4 也必须在合并点前重置为相同类型
+- **move-result-wide 寄存器越界**：`move-result-wide p0` 在只有 p0（this）的方法中会越界（需要 p0+p1），改用 v 寄存器并增加 `.locals`
 - **getStringExtra 参数个数**：`Intent.getStringExtra(String)` 只有 1 个参数，不像 `getIntExtra(String, int)` 有默认值参数。传 2 个参数会导致 `expected 3 registers, signature has 2` VerifyError
 - **进度条条件修改**：`cmpg-float` + `if-gez` 对应 `< 1.0f`，改为 `if-gtz` 即对应 `<= 1.0f`
+- **复杂逻辑用 Java helper**：寄存器受限时，将复杂逻辑写成 Java helper 类，编译为 smali 后注入。比直接写 smali 更可靠
 
 ### 外部播放器行为差异
 - **MX Player 自然播放完成**：返回 `end_by=playback_completion` + `decode_mode=1`，**不返回 position**。需检测 `end_by` 标志
@@ -162,3 +219,17 @@ adb install -r DSVideoTV-1.1.8-10085-mod-v1.0.apk
 - **进度更新通过 LocalBroadcast**（ACTION_UPDATE_VIEW），setWatchStatus 异步完成后广播
 - **进度即时更新需要同步存储**：在 setWatchStatus() 中同步写 Common 静态字段，onResume 读取后即时更新 adapter，不等网络回调
 - **SearchOrbView 新增 ID 需要 Resources.getIdentifier()**：apktool 重建时 R 类不会更新，新资源 ID 必须运行时动态查找
+- **BrowseSupportFragment 侧边栏**：`isShowingHeaders()` 判断侧边栏是否展开，`startHeadersTransition(true)` 展开侧边栏
+- **进程死亡后 PlayControlHelper 单例为 null**：所有使用 getInstance() 的地方都需要 null 检查
+- **Fragment 进程重建时 FragmentHost 可能为 null**：`getMainFragmentAdapter().getFragmentHost()` 在进程重建时可能返回 null，需要检查
+
+### Synology VideoStation API
+- **TVShow 合集没有 last_watched**：`SYNO.VideoStation.TVShow` 的 list 方法返回的合集级别没有 `last_watched` 字段，`watched_ratio` 也始终为 0。`sort_by=watched` 排序有效但无法获取时间戳
+- **TVShowEpisode 需要 tvshow_id**：不能跨剧集查所有集，必须先确定 tvshow_id
+- **list_library 不支持 policy=recently_watched**：`SYNO.VideoStation.AcrossLibrary` 的 `list_library` 方法只支持 `policy=recently_added`，`recently_watched` 返回 error 120
+- **获取 tvshow 库最近观看时间的正确流程**：先取 `sort_by=watched` 的第一个 tvshow → 用其 id 查 episodes → 遍历取 max `last_watched`
+
+### 崩溃日志
+- **getExternalFilesDir() 不需要权限**：`/sdcard/Android/data/<pkg>/files/` 是 app 专属外部存储，无需 WRITE_EXTERNAL_STORAGE 权限
+- **getFilesDir() 内部存储无法通过 adb 读取**：非 debuggable 的 app 内部存储对 adb shell 不可访问
+- **CrashLogger 要在 App.onCreate() 最早期初始化**：确保所有后续崩溃都能被捕获

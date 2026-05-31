@@ -75,8 +75,26 @@
 
     return-void
 
-    # [MOD] 双击返回才退出，第一次按显示 Toast
+    # [MOD] 侧边栏收起时按返回先展开
     :cond_1
+    invoke-virtual {p0}, Lcom/synology/dsvideo/ui/MainActivity;->getSupportFragmentManager()Landroid/support/v4/app/FragmentManager;
+    move-result-object v0
+    const v1, 0x7f0a00f3
+    invoke-virtual {v0, v1}, Landroid/support/v4/app/FragmentManager;->findFragmentById(I)Landroid/support/v4/app/Fragment;
+    move-result-object v0
+    instance-of v1, v0, Landroid/support/v17/leanback/app/BrowseSupportFragment;
+    if-eqz v1, :cond_mod_sidebar_done
+    check-cast v0, Landroid/support/v17/leanback/app/BrowseSupportFragment;
+    invoke-virtual {v0}, Landroid/support/v17/leanback/app/BrowseSupportFragment;->isShowingHeaders()Z
+    move-result v1
+    if-nez v1, :cond_mod_sidebar_done
+    # 侧边栏收起，展开它
+    const/4 v1, 0x1
+    invoke-virtual {v0, v1}, Landroid/support/v17/leanback/app/BrowseSupportFragment;->startHeadersTransition(Z)V
+    return-void
+    :cond_mod_sidebar_done
+
+    # [MOD] 双击返回才退出，第一次按显示 Toast
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
     move-result-wide v0
 

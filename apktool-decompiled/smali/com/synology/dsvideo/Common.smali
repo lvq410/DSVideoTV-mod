@@ -34,6 +34,9 @@
 
 .field public static sUpdatedRatio:F
 
+# [MOD] 主页排序变更标志
+.field public static sHomePageSortChanged:Z
+
 
 # direct methods
 .method public constructor <init>()V
