@@ -4284,6 +4284,10 @@
     iget-object v0, p0, Lcom/synology/dsvideo/PlayControlHelper;->mContext:Landroid/content/Context;
     invoke-static {v0}, Lcom/synology/dsvideo/PlaybackKeepAliveService;->stop(Landroid/content/Context;)V
 
+    # [MOD] 重置 sUpdatedRatio，避免旧值影响 Fragment 的"看完"判断
+    const/4 v0, 0x0
+    sput v0, Lcom/synology/dsvideo/Common;->sUpdatedRatio:F
+
     # intent 为 null → 返回
     if-nez p3, :cond_intent_ok
     return-void
@@ -4319,6 +4323,8 @@
     if-lez v0, :cond_done
     int-to-long v0, v0
     invoke-virtual {p0, v0, v1}, Lcom/synology/dsvideo/PlayControlHelper;->setWatchStatus(J)V
+    # [MOD] 同步更新内部位置，防止 onPlayFromMediaId 用旧值覆盖
+    iput-wide v0, p0, Lcom/synology/dsvideo/PlayControlHelper;->mPlayPositionMilliSecs:J
     goto :goto_done
 
     :cond_check_vlc
@@ -4332,6 +4338,8 @@
     cmp-long p1, v0, v2
     if-lez p1, :cond_check_completion
     invoke-virtual {p0, v0, v1}, Lcom/synology/dsvideo/PlayControlHelper;->setWatchStatus(J)V
+    # [MOD] 同步更新内部位置
+    iput-wide v0, p0, Lcom/synology/dsvideo/PlayControlHelper;->mPlayPositionMilliSecs:J
     goto :goto_done
 
     :cond_check_completion
@@ -4346,6 +4354,8 @@
 
     # 自然播放完成：用全时长标记为看完
     invoke-virtual {p0, v4, v5}, Lcom/synology/dsvideo/PlayControlHelper;->setWatchStatus(J)V
+    # [MOD] 同步更新内部位置
+    iput-wide v4, p0, Lcom/synology/dsvideo/PlayControlHelper;->mPlayPositionMilliSecs:J
 
     :cond_done
     :goto_done

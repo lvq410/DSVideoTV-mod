@@ -735,11 +735,12 @@
 
     move-result v0
 
-    const/high16 v1, 0x3f800000    # 1.0f
+    # [MOD] 判断阈值改为 > 0：有任何进度都算"已观看"，避免自动播放过的集按钮文案仍为"标记为已观看"
+    const/4 v1, 0x0
 
     cmpl-float v0, v0, v1
 
-    if-nez v0, :cond_0
+    if-lez v0, :cond_0
 
     const/4 v0, 0x1
 

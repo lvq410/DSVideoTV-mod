@@ -1782,23 +1782,15 @@
     return-void
 
     :cond_0
-    const-string p1, "position"
+    # [MOD] 用 Common.sUpdatedRatio >= 0.95 判断是否看完
+    # （PlayControlHelper.onActivityResult 已综合 position/extra_position/end_by 计算并存储）
+    # 原版用 getIntExtra("position", -1) 对 VLC 无效（VLC 用 extra_position）
+    sget p1, Lcom/synology/dsvideo/Common;->sUpdatedRatio:F
 
-    const/4 p2, -0x1
+    const p2, 0x3f733333    # 0.95f
 
-    .line 329
-    invoke-virtual {p3, p1, p2}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
-
-    move-result p1
-
-    .line 330
-    iget-object p2, p0, Lcom/synology/dsvideo/ui/PlaybackOverlayFragment;->mPlayControlHelper:Lcom/synology/dsvideo/PlayControlHelper;
-
-    invoke-virtual {p2, p1}, Lcom/synology/dsvideo/PlayControlHelper;->isVideoWatchToEnd(I)Z
-
-    move-result p1
-
-    if-eqz p1, :cond_1
+    cmpg-float p1, p1, p2
+    if-ltz p1, :cond_1
 
     .line 331
     invoke-direct {p0}, Lcom/synology/dsvideo/ui/PlaybackOverlayFragment;->showPlayNextViewIfNeed()V

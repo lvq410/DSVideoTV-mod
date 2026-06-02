@@ -37,6 +37,9 @@
 # [MOD] 主页排序变更标志
 .field public static sHomePageSortChanged:Z
 
+# [MOD] 自动播放切下一集后保存的 VideoItem.id，供 TVShowDetailsFragment.onResume 切换焦点用
+.field public static sLastAutoPlayedVideoId:Ljava/lang/String;
+
 
 # direct methods
 .method public constructor <init>()V

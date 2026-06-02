@@ -230,5 +230,13 @@
 
     invoke-virtual {v0, v1}, Lcom/synology/dsvideo/PlayControlHelper;->resumePlayBackThenOpenStream(Lcom/synology/dsvideo/PlayControlHelper$OpenStreamListener;)V
 
+    # [MOD] 保存自动播放切到的 VideoItem.id，TVShowDetailsFragment.onResume 用它切换焦点
+    iget-object v0, p0, Lcom/synology/dsvideo/ui/PlaybackOverlayFragment$MediaSessionCallback$1;->val$item:Lcom/synology/dsvideo/model/VideoItem;
+    if-eqz v0, :cond_no_save_id
+    invoke-virtual {v0}, Lcom/synology/dsvideo/model/VideoItem;->getId()Ljava/lang/String;
+    move-result-object v0
+    sput-object v0, Lcom/synology/dsvideo/Common;->sLastAutoPlayedVideoId:Ljava/lang/String;
+    :cond_no_save_id
+
     return-void
 .end method

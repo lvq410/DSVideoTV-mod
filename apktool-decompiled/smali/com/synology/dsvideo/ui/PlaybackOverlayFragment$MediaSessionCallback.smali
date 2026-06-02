@@ -128,7 +128,7 @@
 .end method
 
 .method public onPlayFromMediaId(Ljava/lang/String;Landroid/os/Bundle;)V
-    .locals 4
+    .locals 6
 
     .line 855
     invoke-static {p1}, Ljava/lang/Integer;->valueOf(Ljava/lang/String;)Ljava/lang/Integer;
@@ -176,6 +176,15 @@
 
     invoke-direct {v3, p0, p1, p2}, Lcom/synology/dsvideo/ui/PlaybackOverlayFragment$MediaSessionCallback$1;-><init>(Lcom/synology/dsvideo/ui/PlaybackOverlayFragment$MediaSessionCallback;ILcom/synology/dsvideo/model/VideoItem;)V
 
+    # [MOD] currentPosition <= 0 (外部播放器场景 mPlayer 为 null 总返回 0) 时跳过 setWatchStatus
+    # 否则会 abort PlayControlHelper.onActivityResult 中已发起的正确进度更新任务
+    const-wide/16 v4, 0x0
+    cmp-long p1, v1, v4
+    if-gtz p1, :cond_call_set
+    invoke-interface {v3}, Lcom/synology/dsvideo/PlayControlHelper$SetWatchStatusListener;->onWatchStatusSet()V
+    return-void
+
+    :cond_call_set
     invoke-virtual {v0, v1, v2, v3}, Lcom/synology/dsvideo/PlayControlHelper;->setWatchStatus(JLcom/synology/dsvideo/PlayControlHelper$SetWatchStatusListener;)V
 
     :cond_0

@@ -1127,7 +1127,7 @@
 .end method
 
 .method public onResume()V
-    .locals 3
+    .locals 8
 
     .line 140
     invoke-super {p0}, Lcom/synology/dsvideo/leanback/app/CustomDetailsFragment;->onResume()V
@@ -1152,6 +1152,76 @@
     invoke-direct {p0}, Lcom/synology/dsvideo/ui/TVShowDetailsFragment;->updateWatchRatio()V
 
     :cond_0
+
+    # [MOD] 检查 Common.sLastAutoPlayedVideoId，若设置则把焦点切到对应剧集
+    sget-object v0, Lcom/synology/dsvideo/Common;->sLastAutoPlayedVideoId:Ljava/lang/String;
+    if-eqz v0, :cond_focus_done
+
+    iget-object v1, p0, Lcom/synology/dsvideo/ui/TVShowDetailsFragment;->mAdapter:Landroid/support/v17/leanback/widget/ArrayObjectAdapter;
+    if-eqz v1, :cond_focus_done
+
+    const/4 v2, 0x0    # row index
+
+    :goto_row_loop
+    invoke-virtual {v1}, Landroid/support/v17/leanback/widget/ArrayObjectAdapter;->size()I
+    move-result v3
+    if-ge v2, v3, :cond_focus_clear
+
+    invoke-virtual {v1, v2}, Landroid/support/v17/leanback/widget/ArrayObjectAdapter;->get(I)Ljava/lang/Object;
+    move-result-object v3
+
+    instance-of v4, v3, Landroid/support/v17/leanback/widget/ListRow;
+    if-eqz v4, :cond_next_row
+
+    check-cast v3, Landroid/support/v17/leanback/widget/ListRow;
+    invoke-virtual {v3}, Landroid/support/v17/leanback/widget/ListRow;->getAdapter()Landroid/support/v17/leanback/widget/ObjectAdapter;
+    move-result-object v3
+
+    const/4 v4, 0x0    # item index
+
+    :goto_item_loop
+    invoke-virtual {v3}, Landroid/support/v17/leanback/widget/ObjectAdapter;->size()I
+    move-result v5
+    if-ge v4, v5, :cond_next_row
+
+    invoke-virtual {v3, v4}, Landroid/support/v17/leanback/widget/ObjectAdapter;->get(I)Ljava/lang/Object;
+    move-result-object v5
+
+    instance-of v6, v5, Lcom/synology/dsvideo/model/VideoItem;
+    if-eqz v6, :cond_next_item
+
+    check-cast v5, Lcom/synology/dsvideo/model/VideoItem;
+    invoke-virtual {v5}, Lcom/synology/dsvideo/model/VideoItem;->getId()Ljava/lang/String;
+    move-result-object v5
+    invoke-virtual {v0, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v5
+    if-eqz v5, :cond_next_item
+
+    # 找到匹配：row=v2, item=v4
+    invoke-virtual {p0}, Lcom/synology/dsvideo/ui/TVShowDetailsFragment;->getRowsFragment()Lcom/synology/dsvideo/leanback/app/CustomRowsFragment;
+    move-result-object v5
+    if-eqz v5, :cond_focus_clear
+
+    new-instance v6, Landroid/support/v17/leanback/widget/ListRowPresenter$SelectItemViewHolderTask;
+    invoke-direct {v6, v4}, Landroid/support/v17/leanback/widget/ListRowPresenter$SelectItemViewHolderTask;-><init>(I)V
+    const/4 v7, 0x1
+    invoke-virtual {v5, v2, v7, v6}, Lcom/synology/dsvideo/leanback/app/CustomRowsFragment;->setSelectedPosition(IZLandroid/support/v17/leanback/widget/Presenter$ViewHolderTask;)V
+
+    goto :cond_focus_clear
+
+    :cond_next_item
+    add-int/lit8 v4, v4, 0x1
+    goto :goto_item_loop
+
+    :cond_next_row
+    add-int/lit8 v2, v2, 0x1
+    goto :goto_row_loop
+
+    :cond_focus_clear
+    const/4 v0, 0x0
+    sput-object v0, Lcom/synology/dsvideo/Common;->sLastAutoPlayedVideoId:Ljava/lang/String;
+
+    :cond_focus_done
     return-void
 .end method
 

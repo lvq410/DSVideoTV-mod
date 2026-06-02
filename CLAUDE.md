@@ -2,7 +2,7 @@
 
 对群晖 DS Video Android TV 客户端的功能增强修改（群晖已停止维护此应用）。
 
-**当前 Mod 版本：v1.2** | 基于原始版本：1.1.8-10085 (ww国际版)
+**当前 Mod 版本：v1.2.1** | 基于原始版本：1.1.8-10085 (ww国际版)
 
 ## 修改内容
 
@@ -49,6 +49,38 @@
 - 进度即时写入 Common 静态字段（UI 即时更新）
 - VideoDetailsFragment 加载视频信息后从 SharedPreferences 读取 recovery_position_ms，调用 setWatchStatus 同步到 NAS
 - 正常路径（进程未被杀）在 onActivityResult 末尾清除 SharedPreferences 数据
+
+### Bugfix 6 (v1.2.1): 自动播放下一集时进度被覆盖
+- 倒计时自动播放下一集时，`MediaSessionCallback.onPlayFromMediaId` 调用 `setWatchStatus(currentPosition, listener)`
+- 外部播放器场景下内部 `mPlayer` 为 null，`getCurrentPosition()` 返回 0
+- 这个 setWatchStatus(0) 会 abort `PlayControlHelper.onActivityResult` 中刚发起的正确进度任务，并用 0 覆盖 NAS 上的进度
+- 修复：`onPlayFromMediaId` 中检测 `currentPosition <= 0` 时跳过 setWatchStatus，直接调 listener 完成下一集切换
+
+### Bugfix 7 (v1.2.1): VLC 播放器进度判断错误
+- 原版 `PlaybackOverlayFragment.onActivityResult` 用 `getIntExtra("position", -1)` 判断是否看完
+- VLC 不设置 "position"（用 "extra_position"），所以返回 -1，而 `isVideoWatchToEnd(-1)` 返回 true
+- 导致 VLC 只看了开头就退出也会显示自动播放下一集倒计时
+- 修复：用 `Common.sUpdatedRatio >= 0.95` 替代 `isVideoWatchToEnd(getIntExtra)`（综合了 position/extra_position/end_by 三个来源）
+- 配套在 `PlayControlHelper.onActivityResult` 入口重置 `Common.sUpdatedRatio = 0`，避免旧值干扰
+
+### Bugfix 8 (v1.2.1): 自动播放过的集"最近播放"蓝点遮挡"未观看"黄点
+- 剧集卡片有一个"最近播放"蓝点指示器（`isLastWatchedVideoInTVShow`）
+- 原版 `setLastWatchIcon` 在显示蓝点时强制隐藏 unwatched 黄点
+- 自动播放后 ep 10 是"最近播放"→ 蓝点遮挡 → 标记为未观看后黄点仍不显示
+- 修复：`VideoCardPresenter.setLastWatchIcon` 中，视频已被标记为未观看（`isUnWatched()` 为 true）时跳过蓝点显示逻辑
+
+### Feature 13 (v1.2.1): "标记为已观看/未观看"按钮文案对部分观看的集生效
+- 原版 `VideoItem.isWatched()` 仅在 `ratio == 1.0` 时返回 true
+- 部分观看的集（包括自动播放过的下一集）按钮始终显示"标记为已观看"，无法回到未观看状态
+- 修改：`isWatched()` 阈值改为 `ratio > 0`（任何进度都算"已观看"）
+- 按钮文案和点击行为都正确反映"是否有过播放"
+
+### Feature 14 (v1.2.1): 自动播放后回剧集列表自动聚焦到对应集
+- 原版剧集列表焦点停留在用户最初点击的集，不会跟随自动播放
+- 修改：`MediaSessionCallback$1.onWatchStatusSet` 中自动播放切换 episode 时保存 `Common.sLastAutoPlayedVideoId`
+- `TVShowDetailsFragment.onResume()` 检测此字段，遍历 `mAdapter` 找到匹配 episode 的行和列
+- 调用 `getRowsFragment().setSelectedPosition(rowIdx, true, SelectItemViewHolderTask(itemIdx))` 切换焦点
+- 字段使用后立即清除，避免重复触发
 
 ### Feature 1: 外部播放器选择
 - 设置 → 视频设置 → 外部播放器 → 7 个选项（自动 / MX Player Pro / MX Player Free / VLC / nPlayer / mpv / 系统默认）
@@ -109,25 +141,29 @@
 - `smali/.../ui/SearchActivity.smali` — 双击返回退出搜索页
 - `smali/.../ui/SearchGlobalActivity.smali` — 同上
 - `smali/.../ui/MainActivity.smali` — 双击返回退出主页 + Toast + 侧边栏展开
-- `smali/.../PlayControlHelper.smali` — onActivityResult() 进度修复 + end_by 检测 + openThirdPartyPlayer() 播放器选择 + 播放上下文 SP 保存 + 保活服务启停 + askResumeWatchStatus() 自动续播 + setWatchStatus() 即时更新 + getInstance() 进程死亡处理 + onActivityResult() SP 清除
+- `smali/.../PlayControlHelper.smali` — onActivityResult() 进度修复 + end_by 检测 + sUpdatedRatio 重置 + openThirdPartyPlayer() 播放器选择 + 播放上下文 SP 保存 + 保活服务启停 + askResumeWatchStatus() 自动续播 + setWatchStatus() 即时更新 + getInstance() 进程死亡处理 + onActivityResult() SP 清除
 - `smali/.../GeneralConfig.smali` — 添加 getExternalPlayer()/setExternalPlayer()/getAutoResume()/setAutoResume()/getHomePageSort()/setHomePageSort()/isCrashLogEnabled()/setCrashLogEnabled()，修改 isForceOpenThirdPartyPlayer()，默认值调整
-- `smali/.../Common.smali` — 添加进度即时更新信号静态字段 + 主页排序变更标志
+- `smali/.../Common.smali` — 添加进度即时更新信号静态字段 + 主页排序变更标志 + sLastAutoPlayedVideoId
 - `smali/.../App.smali` — onCreate() 初始化 CrashLogger
+- `smali/.../model/VideoItem.smali` — isWatched() 阈值改为 ratio > 0
 - `smali/.../ui/VideoSettingsActivity$VideoSettingFragment.smali` — 外部播放器 + 自动续播 + 崩溃日志 + 主页排序设置入口和 description
 - `smali/.../ui/TabContainerFragment.smali` — setupToolBar() 添加随机推荐按钮 + setupTabs() Tab 顺序调整 + showTitleView null 检查
 - `smali/.../ui/FilterVideoGridFragment.smali` — 添加 mRandomMode 字段，onContentLoaded() shuffle，禁用 loadMore，随机推荐标题居中
-- `smali/.../ui/PlaybackOverlayFragment.smali` — onCreate() PlayControlHelper null 检查 + mProcessDiedRecovery 标志 + onStart/onResume/onStop 恢复模式守卫 + onDestroy() null 检查
+- `smali/.../ui/PlaybackOverlayFragment.smali` — onCreate() PlayControlHelper null 检查 + mProcessDiedRecovery 标志 + onStart/onResume/onStop 恢复模式守卫 + onDestroy() null 检查 + onActivityResult() 用 Common.sUpdatedRatio 判断看完
 - `smali/.../ui/PlaybackOverlayActivity.smali` — onActivityResult() 进程死亡恢复拦截 + onDestroy() 保活服务安全网
+- `smali/.../ui/PlaybackOverlayFragment$MediaSessionCallback.smali` — onPlayFromMediaId() 跳过 currentPosition<=0 的 setWatchStatus
+- `smali/.../ui/PlaybackOverlayFragment$MediaSessionCallback$1.smali` — onWatchStatusSet() 保存 sLastAutoPlayedVideoId
 - `smali/.../ui/HomePageRowsFragment.smali` — onResume() 排序变更后刷新
 - `smali/.../ui/HomePageRowsFragment$6.smali` — doNetworkAction() 最近观看模式并行排序
 - `smali/.../ui/VideoDetailsFragment$2.smali` — onGetVideoInfo() 末尾进程死亡后 NAS 进度恢复
+- `smali/.../ui/TVShowDetailsFragment.smali` — onResume() 自动播放后切换剧集焦点
 - `smali/.../ui/SettingsGirdFragment.smali` — showTitleView null 检查
 - `smali/.../ui/HomePageRowsFragment.smali` — showTitleView null 检查
 - `smali/.../ui/CollectionGirdFragment.smali` — showTitleView null 检查
 - `smali/.../leanback/app/CustomVerticalGridFragment.smali` — onResume() 进度即时更新
 - `smali/.../model/vo/VideoV2Vo$Additional.smali` — getWatchRatio() 客户端自算
 - `smali/.../net/WebApiConnectionManager.smali` — getHomePageVideos() 根据主页排序设置切换 category
-- `smali/.../presenter/VideoCardPresenter.smali` — watchRatio == 1.0 显示满宽进度条
+- `smali/.../presenter/VideoCardPresenter.smali` — watchRatio == 1.0 显示满宽进度条 + setLastWatchIcon 未观看时跳过蓝点
 - `smali/.../presenter/VideoDetailsLogoPresenter.smali` — 同上
 - `smali/.../presenter/FolderCardPresenter.smali` — 同上
 
@@ -153,7 +189,7 @@
 ```
 DSVideoTV-mod/
 ├── AndroidTV-DSvideo.1.1.8-10085.ww.apk  # 原始 APK
-├── DSVideoTV-1.1.8-10085-mod-v1.2.apk    # Mod APK
+├── DSVideoTV-1.1.8-10085-mod-v1.2.1.apk    # Mod APK
 ├── CLAUDE.md                              # 开发文档
 ├── README.md                              # 用户文档
 ├── helper-src/                            # Java helper 源码
@@ -192,10 +228,10 @@ $BUILDTOOLS/zipalign -f -p 4 mod-tmp.apk mod-aligned.apk
 # 3. 签名
 $BUILDTOOLS/apksigner sign --ks ../DSVideo-mod/dsvideo-sign.jks \
   --ks-pass pass:dsvideo123 --key-pass pass:dsvideo123 --ks-key-alias dsvideo \
-  --out DSVideoTV-1.1.8-10085-mod-v1.2.apk mod-aligned.apk
+  --out DSVideoTV-1.1.8-10085-mod-v1.2.1.apk mod-aligned.apk
 
 # 4. 安装（同签名可覆盖安装）
-adb install -r DSVideoTV-1.1.8-10085-mod-v1.2.apk
+adb install -r DSVideoTV-1.1.8-10085-mod-v1.2.1.apk
 ```
 
 ## Java Helper 编译流程
@@ -282,3 +318,14 @@ cd dex && jar cf keepalive.apk classes.dex && apktool d keepalive.apk -o keepali
 - **Activity.onActivityResult 在 Fragment 之前触发**：进程死亡恢复时在 Activity 层拦截外部播放器结果，不调 super 就不会转发给 Fragment，避免 Fragment 访问 null 字段
 - **前台服务编译需要 android.jar**：PlaybackKeepAliveService 使用 Notification/NotificationChannel 等框架类，不能用项目 stubs 编译，需使用 Android SDK 的 `platforms/android-34/android.jar` 作为 classpath
 - **d8 在 Windows bash 中需要用 d8.bat**：`d8` 可执行文件在 Windows 上只有 `.bat` 版本
+
+### 自动播放下一集 (v1.2.1)
+- **MediaSessionCallback.onPlayFromMediaId 的隐式 setWatchStatus(0)**：自动播放下一集时会调用 `setWatchStatus(currentPosition, listener)`。外部播放器场景下内部 `mPlayer` 为 null，`getCurrentPosition()` 返回 0，这个 0 调用会 abort 之前刚发起的正确进度任务并用 0 覆盖 NAS。解决方案是在 onPlayFromMediaId 入口判 `currentPosition <= 0` 直接调 listener 跳过 setWatchStatus
+- **VideoItem$Additional 与 VideoV2Vo$Additional 是两个不同的类**：Feature 6 修改了 `VideoV2Vo$Additional.getWatchRatio()`（API 反序列化层），但 `VideoItem.isWatched()` / `isUnWatched()` 用的是 `VideoItem$Additional.getWatchRatio()`（UI 数据层）。这两个类要分清，否则会误判 mod 的影响范围
+- **"最近播放"蓝点会遮挡"未观看"黄点**：`VideoCardPresenter.setLastWatchIcon` 在显示蓝点时会强制隐藏黄点。当某一集既是"最近播放过的"又被标为未观看时，黄点不显示。解决方案是 isUnWatched 时跳过蓝点显示逻辑
+- **Fragment.onActivityResult 用 getIntExtra("position", -1) 对 VLC 失效**：VLC 用 "extra_position"（long），不设置 "position"。`isVideoWatchToEnd(-1)` 返回 true 会误显示自动播放下一集倒计时。改用 `Common.sUpdatedRatio >= 0.95`（已综合 position/extra_position/end_by 三个来源）
+
+### Leanback Details 焦点切换
+- **TVShowDetailsFragment 的 mAdapter 结构**：`mAdapter[0]` = DetailsOverviewRow，`mAdapter[1..N]` = 各季节的 ListRow。每个 ListRow 的 adapter 是 ArrayObjectAdapter，元素是 VideoItem
+- **编程切换焦点**：`getRowsFragment().setSelectedPosition(rowIdx, smooth, new ListRowPresenter.SelectItemViewHolderTask(itemIdx))`，rowIdx 是 mAdapter 索引，itemIdx 是行内 episode 索引
+- **setupEpisodeRows 只在首次加载时执行**：onResume 不会重新构建行。要在 onResume 切焦点，需要复用现有 mAdapter 而非 mRowAdapters（mRowAdapters 顺序可能与 mAdapter 不一致）

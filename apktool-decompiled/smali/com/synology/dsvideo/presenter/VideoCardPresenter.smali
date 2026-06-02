@@ -237,6 +237,11 @@
 
     if-eqz v0, :cond_1
 
+    # [MOD] 视频已标为未观看时，跳过 last_watched 蓝点逻辑，避免遮挡黄色未观看标记
+    invoke-virtual {p2}, Lcom/synology/dsvideo/model/VideoItem;->isUnWatched()Z
+    move-result v0
+    if-nez v0, :cond_0
+
     .line 143
     invoke-virtual {p2}, Lcom/synology/dsvideo/model/VideoItem;->isLastWatchedVideoInTVShow()Z
 
