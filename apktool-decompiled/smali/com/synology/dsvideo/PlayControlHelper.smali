@@ -4518,6 +4518,16 @@
 
     invoke-virtual {v1, v0, v2}, Landroid/content/Intent;->setDataAndType(Landroid/net/Uri;Ljava/lang/String;)Landroid/content/Intent;
 
+    # [MOD] 传递视频标题给外部播放器（MX/VLC/nPlayer/mpv 等都识别 "title" extra）
+    iget-object v0, p0, Lcom/synology/dsvideo/PlayControlHelper;->mVideoItem:Lcom/synology/dsvideo/model/VideoItem;
+    if-eqz v0, :cond_skip_title
+    invoke-static {v0}, Lcom/synology/dsvideo/PlayControlHelper;->buildExternalPlayerTitle(Lcom/synology/dsvideo/model/VideoItem;)Ljava/lang/String;
+    move-result-object v0
+    if-eqz v0, :cond_skip_title
+    const-string v2, "title"
+    invoke-virtual {v1, v2, v0}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+    :cond_skip_title
+
     const-string v0, "org.videolan.vlc"
 
     .line 1560
@@ -5346,4 +5356,80 @@
     invoke-virtual {p1, p2, p3}, Lcom/synology/sylib/net/NetworkTask;->executeOnExecutor(Ljava/util/concurrent/Executor;[Ljava/lang/Object;)Landroid/os/AsyncTask;
 
     return-void
+.end method
+
+# [MOD] 构建外部播放器标题：电影 → "Title"，剧集 → "ShowName-S01E03-EpisodeTitle"
+.method private static buildExternalPlayerTitle(Lcom/synology/dsvideo/model/VideoItem;)Ljava/lang/String;
+    .locals 5
+
+    invoke-virtual {p0}, Lcom/synology/dsvideo/model/VideoItem;->getTitle()Ljava/lang/String;
+    move-result-object v0
+
+    if-nez v0, :cond_title_ok
+    const/4 v0, 0x0
+    return-object v0
+
+    :cond_title_ok
+    invoke-virtual {p0}, Lcom/synology/dsvideo/model/VideoItem;->getType()Ljava/lang/String;
+    move-result-object v1
+    const-string v2, "tvshow_episode"
+    invoke-virtual {v2, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v1
+    if-eqz v1, :cond_return_title
+
+    new-instance v1, Ljava/lang/StringBuilder;
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {p0}, Lcom/synology/dsvideo/model/VideoItem;->getSeason()I
+    move-result v2
+    invoke-virtual {p0}, Lcom/synology/dsvideo/model/VideoItem;->getEpisode()I
+    move-result v3
+
+    if-nez v2, :cond_has_se
+    if-eqz v3, :cond_tagline
+
+    :cond_has_se
+    const-string v0, "-"
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    if-eqz v2, :cond_skip_season
+    const-string v0, "S"
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const/16 v0, 0xa
+    if-ge v2, v0, :cond_season_no_pad
+    const-string v0, "0"
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    :cond_season_no_pad
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    :cond_skip_season
+
+    if-eqz v3, :cond_tagline
+    const-string v0, "E"
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const/16 v0, 0xa
+    if-ge v3, v0, :cond_ep_no_pad
+    const-string v0, "0"
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    :cond_ep_no_pad
+    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    :cond_tagline
+    invoke-virtual {p0}, Lcom/synology/dsvideo/model/VideoItem;->getTagline()Ljava/lang/String;
+    move-result-object v0
+    if-eqz v0, :cond_build
+    invoke-virtual {v0}, Ljava/lang/String;->length()I
+    move-result v2
+    if-lez v2, :cond_build
+    const-string v2, "-"
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    :cond_build
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    return-object v0
+
+    :cond_return_title
+    return-object v0
 .end method

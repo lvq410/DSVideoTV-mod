@@ -2,7 +2,7 @@
 
 对群晖 DS Video Android TV 客户端的功能增强修改（群晖已停止维护此应用）。
 
-**当前 Mod 版本：v1.2.1** | 基于原始版本：1.1.8-10085 (ww国际版)
+**当前 Mod 版本：v1.2.2** | 基于原始版本：1.1.8-10085 (ww国际版)
 
 ## 修改内容
 
@@ -82,6 +82,15 @@
 - 调用 `getRowsFragment().setSelectedPosition(rowIdx, true, SelectItemViewHolderTask(itemIdx))` 切换焦点
 - 字段使用后立即清除，避免重复触发
 
+### Feature 15 (v1.2.2): 外部播放器显示视频标题
+- 启动外部播放器时通过 `putExtra("title", ...)` 传递视频标题，播放器显示标题而非 NAS 流媒体 URL
+- 电影/家庭视频：直接使用 `VideoItem.getTitle()`（如 "Inception"）
+- 剧集：格式为 `ShowName-S01E03-EpisodeTitle`（如 "Breaking Bad-S02E05-Breakage"）
+- season/episode 用 2 位零填充；season=0 时省略 S 部分，episode=0 时省略 E 部分
+- tagline（集标题）为空时省略末尾部分
+- 通过 `PlayControlHelper.buildExternalPlayerTitle(VideoItem)` 静态方法构建
+- 注入点在 intent `setDataAndType` 之后、任何播放器分支之前，所有路径（SwissComm VLC、MOD 指定播放器、自动检测）共用
+
 ### Feature 1: 外部播放器选择
 - 设置 → 视频设置 → 外部播放器 → 7 个选项（自动 / MX Player Pro / MX Player Free / VLC / nPlayer / mpv / 系统默认）
 - 选中后 description 显示当前播放器名
@@ -141,7 +150,7 @@
 - `smali/.../ui/SearchActivity.smali` — 双击返回退出搜索页
 - `smali/.../ui/SearchGlobalActivity.smali` — 同上
 - `smali/.../ui/MainActivity.smali` — 双击返回退出主页 + Toast + 侧边栏展开
-- `smali/.../PlayControlHelper.smali` — onActivityResult() 进度修复 + end_by 检测 + sUpdatedRatio 重置 + openThirdPartyPlayer() 播放器选择 + 播放上下文 SP 保存 + 保活服务启停 + askResumeWatchStatus() 自动续播 + setWatchStatus() 即时更新 + getInstance() 进程死亡处理 + onActivityResult() SP 清除
+- `smali/.../PlayControlHelper.smali` — onActivityResult() 进度修复 + end_by 检测 + sUpdatedRatio 重置 + openThirdPartyPlayer() 播放器选择 + title 传递 + 播放上下文 SP 保存 + 保活服务启停 + askResumeWatchStatus() 自动续播 + setWatchStatus() 即时更新 + getInstance() 进程死亡处理 + onActivityResult() SP 清除 + buildExternalPlayerTitle() 标题构建
 - `smali/.../GeneralConfig.smali` — 添加 getExternalPlayer()/setExternalPlayer()/getAutoResume()/setAutoResume()/getHomePageSort()/setHomePageSort()/isCrashLogEnabled()/setCrashLogEnabled()，修改 isForceOpenThirdPartyPlayer()，默认值调整
 - `smali/.../Common.smali` — 添加进度即时更新信号静态字段 + 主页排序变更标志 + sLastAutoPlayedVideoId
 - `smali/.../App.smali` — onCreate() 初始化 CrashLogger
@@ -189,7 +198,7 @@
 ```
 DSVideoTV-mod/
 ├── AndroidTV-DSvideo.1.1.8-10085.ww.apk  # 原始 APK
-├── DSVideoTV-1.1.8-10085-mod-v1.2.1.apk    # Mod APK
+├── DSVideoTV-1.1.8-10085-mod-v1.2.2.apk    # Mod APK
 ├── CLAUDE.md                              # 开发文档
 ├── README.md                              # 用户文档
 ├── helper-src/                            # Java helper 源码
@@ -228,10 +237,10 @@ $BUILDTOOLS/zipalign -f -p 4 mod-tmp.apk mod-aligned.apk
 # 3. 签名
 $BUILDTOOLS/apksigner sign --ks ../DSVideo-mod/dsvideo-sign.jks \
   --ks-pass pass:dsvideo123 --key-pass pass:dsvideo123 --ks-key-alias dsvideo \
-  --out DSVideoTV-1.1.8-10085-mod-v1.2.1.apk mod-aligned.apk
+  --out DSVideoTV-1.1.8-10085-mod-v1.2.2.apk mod-aligned.apk
 
 # 4. 安装（同签名可覆盖安装）
-adb install -r DSVideoTV-1.1.8-10085-mod-v1.2.1.apk
+adb install -r DSVideoTV-1.1.8-10085-mod-v1.2.2.apk
 ```
 
 ## Java Helper 编译流程
